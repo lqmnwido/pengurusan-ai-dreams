@@ -15,6 +15,8 @@ import useSidebarState from '~/hooks/Nav/useSidebarState';
 import { consoleModules } from '~/components/AI/modules';
 import { lazyWithRecovery } from '~/lib/assets/lazy';
 
+const Results = lazyWithRecovery(() => import('~/components/AI/Results'));
+
 const AgentTest = lazyWithRecovery(() => import('~/components/AI/AgentTest'));
 const Models = lazyWithRecovery(() => import('~/components/AI/Models'));
 const Access = lazyWithRecovery(() => import('~/components/AI/Access'));
@@ -53,7 +55,7 @@ export default function Console() {
   const module = consoleModules.find((item) => item.id === moduleId);
   const { user } = useAuthContext();
   const sections = module?.sections.filter(
-    (section) => section.id !== 'operations' || user?.role === SystemRoles.ADMIN,
+    (section) => !['operations', 'users'].includes(section.id) || user?.role === SystemRoles.ADMIN,
   );
   const selected = sections?.find((item) => item.id === (sectionId ?? sections[0]?.id));
   const loading = startup.isLoading || endpoints.isLoading;
@@ -119,6 +121,7 @@ export default function Console() {
     if (selected.id === 'agents') {
       content = canUseAgents ? <AgentTest /> : unavailable;
     }
+    if (selected.id === 'results') content = <Results />;
   }
 
   const panel = (

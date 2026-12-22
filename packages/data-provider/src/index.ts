@@ -137,3 +137,5 @@ export * from './installation';
 export * from './services';
 
 export * from './admin';
+
+export * from './management';

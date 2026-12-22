@@ -50,6 +50,7 @@ export const consoleModules: ConsoleModule[] = [
     description: 'com_ai_access_description',
     icon: ShieldCheck,
     sections: [
+      { id: 'users', title: 'com_ai_admin_title', panel: 'user-roles' },
       { id: 'credentials', title: 'com_ai_credentials' },
       { id: 'permissions', title: 'com_ai_permissions' },
     ],
@@ -62,6 +63,7 @@ export const consoleModules: ConsoleModule[] = [
     sections: [
       { id: 'playground', title: 'com_ai_playground' },
       { id: 'agents', title: 'com_ai_agents' },
+      { id: 'results', title: 'com_test_history' },
     ],
   },
 ];

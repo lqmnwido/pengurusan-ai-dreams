@@ -753,9 +753,25 @@ export const playground = () => `${BASE_URL}/api/models/test`;
 
 export const agentPlayground = (id: string) => `${playground()}/agents/${encodeURIComponent(id)}`;
 
-export const adminAiUsers = (offset: number) =>
-  `${BASE_URL}/api/admin/users?limit=20&offset=${encodeURIComponent(String(offset))}`;
+export const adminAiUsers = (offset: number, search = '') =>
+  `${BASE_URL}/api/admin/users?limit=20&offset=${encodeURIComponent(String(offset))}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
 export const adminAiRoles = (offset: number) =>
   `${BASE_URL}/api/admin/roles?limit=100&offset=${encodeURIComponent(String(offset))}`;
 export const adminAiRoleMembers = (role: string, userId?: string) =>
   `${BASE_URL}/api/admin/roles/${encodeURIComponent(role)}/members${userId ? `/${encodeURIComponent(userId)}` : ''}`;
+
+export const datasets = () => `${BASE_URL}/api/models/datasets`;
+export const dataset = (id: string) => `${datasets()}/${encodeURIComponent(id)}`;
+export const savedTests = () => `${BASE_URL}/api/models/tests`;
+export const savedTest = (id: string) => `${savedTests()}/${encodeURIComponent(id)}`;
+
+export const adminAiRole = (name?: string) =>
+  `${BASE_URL}/api/admin/roles${name ? `/${encodeURIComponent(name)}` : ''}`;
+export const adminAiGroups = (offset: number, search = '') =>
+  `${BASE_URL}/api/admin/groups?limit=20&offset=${encodeURIComponent(String(offset))}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
+export const adminAiGroup = (id?: string) =>
+  `${BASE_URL}/api/admin/groups${id ? `/${encodeURIComponent(id)}` : ''}`;
+export const adminAiGroupMembers = (id: string, offset = 0) =>
+  `${adminAiGroup(id)}/members?limit=20&offset=${encodeURIComponent(String(offset))}`;
+export const adminAiGroupMember = (id: string, userId?: string) =>
+  `${adminAiGroup(id)}/members${userId ? `/${encodeURIComponent(userId)}` : ''}`;

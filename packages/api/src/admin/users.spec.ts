@@ -862,3 +862,37 @@ describe('createAdminUsersHandlers', () => {
     });
   });
 });
+
+describe('paginated user search', () => {
+  it('uses the same literal search filter for the user page and count', async () => {
+    const deps = createDeps({
+      findUsers: jest.fn().mockResolvedValue([mockUser()]),
+      countUsers: jest.fn().mockResolvedValue(1),
+    });
+    const { req, res, status, json } = createReqRes({
+      query: { search: 'test@example.com', offset: '20', limit: '20' },
+    });
+    await createAdminUsersHandlers(deps).listUsers(req, res);
+    const filter = buildUserSearchFilter('test@example.com', { legacyPrefix: true });
+    expect(deps.findUsers).toHaveBeenCalledWith(filter, expect.stringContaining('role'), {
+      offset: 20,
+      limit: 20,
+      sort: { createdAt: -1 },
+    });
+    expect(deps.countUsers).toHaveBeenCalledWith(filter);
+    expect(status).toHaveBeenCalledWith(200);
+    expect(json.mock.calls[0][0]).toMatchObject({ total: 1, offset: 20 });
+  });
+  it.each(['x', 'x'.repeat(201), ['test']])(
+    'rejects invalid list searches without reading users (%s)',
+    async (search) => {
+      const deps = createDeps();
+      const { req, res, status, json } = createReqRes({ query: { search } });
+      await createAdminUsersHandlers(deps).listUsers(req, res);
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith({ code: 'USER_SEARCH_INVALID' });
+      expect(deps.findUsers).not.toHaveBeenCalled();
+      expect(deps.countUsers).not.toHaveBeenCalled();
+    },
+  );
+});

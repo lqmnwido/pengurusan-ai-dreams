@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const {
   createMethods,
+  createAiManagementStorage,
   createToolFavoriteMethods,
   createPostgresFavoriteBackend,
 } = require('@librechat/data-schemas');
@@ -43,6 +44,7 @@ const seedDatabase = async () => {
 
 module.exports = {
   ...methods,
+  eraseAiManagement: createAiManagementStorage(mongoose).eraseForUser,
   initializeFavorites: (config) => favorites.initialize(getPersistenceConfig(config)),
   closeFavorites: favorites.close,
   initializeMessageBudget: messageBudget.initialize,

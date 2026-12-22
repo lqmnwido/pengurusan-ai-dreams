@@ -42,14 +42,20 @@ import type {
   ChannelIdentityResult,
   ChannelLinkView,
 } from './types/channelIdentity';
+import type {
+  AdminAiUserPage,
+  AdminAiRolePage,
+  AdminAiRoleAssignment,
+  AdminAiEntityInput,
+} from './admin';
 import type { TInsightsAccessResponse, TInsightsParams, TInsightsResponse } from './types/insights';
 import type { ScheduleMCPConsentView, ConfirmScheduleMCPConsent } from './types/scheduleConsent';
-import type { AdminAiUserPage, AdminAiRolePage, AdminAiRoleAssignment } from './admin';
 import type { ModelMetadataRequest, ModelMetadataResponse } from './metadata';
 import type { CodeSetupAttempt, CodeSetupApprovalRequest } from './codeSetup';
 import type { ModelSettings, ModelSettingsWrite } from './modelSettings';
 import type { PlaygroundRequest, PlaygroundResult } from './playground';
 import type { KnowledgeImport, KnowledgeSource } from './knowledge';
+import type { DatasetInput, SavedTestInput } from './management';
 import type { ApiService, ApiServiceWrite } from './services';
 import type { TFileConfig } from './file-config';
 import type * as tl from './types/tools';
@@ -61,12 +67,23 @@ import {
   ModelSettingsPartialError,
 } from './modelSettings';
 import {
+  adminUserPageSchema,
+  adminRolePageSchema,
+  adminGroupPageSchema,
+  adminGroupMemberPageSchema,
+} from './admin';
+import {
+  datasetSchema,
+  managementPageSchema,
+  savedTestSchema,
+  savedTestSummarySchema,
+} from './management';
+import {
   responseReviewDecisionReceiptSchema,
   responseCancelReceiptSchema,
 } from './types/responseReview';
 import { codeSetupAttemptSchema, codeSetupApprovalRequestSchema } from './codeSetup';
 import { TOOL_CALL_PREVIEWS_PARAM, TOOL_CALL_PREVIEWS_VERSION } from './previews';
-import { adminUserPageSchema, adminRolePageSchema } from './admin';
 import { modelMetadataResponseSchema } from './metadata';
 import * as permissions from './accessPermissions';
 import { setClientLimits } from './clientLimits';
@@ -2340,8 +2357,8 @@ export async function testAgent(
   return request.post(endpoints.agentPlayground(agentId), { prompt }, { signal });
 }
 
-export async function getAdminAiUsers(offset: number): Promise<AdminAiUserPage> {
-  return adminUserPageSchema.parse(await request.get(endpoints.adminAiUsers(offset)));
+export async function getAdminAiUsers(offset: number, search = ''): Promise<AdminAiUserPage> {
+  return adminUserPageSchema.parse(await request.get(endpoints.adminAiUsers(offset, search)));
 }
 export async function getAdminAiRoles(offset: number): Promise<AdminAiRolePage> {
   return adminRolePageSchema.parse(await request.get(endpoints.adminAiRoles(offset)));
@@ -2352,4 +2369,67 @@ export async function assignAdminAiRole(input: AdminAiRoleAssignment): Promise<v
     return;
   }
   await request.post(endpoints.adminAiRoleMembers(input.role), { userId: input.userId });
+}
+
+export async function listDatasets(offset = 0) {
+  return managementPageSchema(datasetSchema).parse(
+    await request.get(`${endpoints.datasets()}?offset=${offset}`),
+  );
+}
+export async function saveDataset(input: DatasetInput, current?: { id: string; revision: number }) {
+  const result = current
+    ? await request.put(endpoints.dataset(current.id), { ...input, revision: current.revision })
+    : await request.post(endpoints.datasets(), input);
+  return datasetSchema.parse(result);
+}
+export function deleteDataset(id: string, revision: number): Promise<void> {
+  return request.delete(`${endpoints.dataset(id)}?revision=${revision}`);
+}
+export async function listSavedTests(offset = 0) {
+  return managementPageSchema(savedTestSummarySchema).parse(
+    await request.get(`${endpoints.savedTests()}?offset=${offset}`),
+  );
+}
+export async function getSavedTest(id: string) {
+  return savedTestSchema.parse(await request.get(endpoints.savedTest(id)));
+}
+export async function saveTestResult(input: SavedTestInput) {
+  return savedTestSchema.parse(await request.post(endpoints.savedTests(), input));
+}
+export function deleteSavedTest(id: string): Promise<void> {
+  return request.delete(endpoints.savedTest(id));
+}
+
+export async function createAdminAiRole(input: AdminAiEntityInput): Promise<void> {
+  const standardRole = await getRole('USER');
+  await request.post(endpoints.adminAiRole(), { ...input, permissions: standardRole.permissions });
+}
+export function updateAdminAiRole(name: string, input: AdminAiEntityInput): Promise<void> {
+  return request.patch(endpoints.adminAiRole(name), input);
+}
+export function deleteAdminAiRole(name: string): Promise<void> {
+  return request.delete(endpoints.adminAiRole(name));
+}
+export async function getAdminAiGroups(offset = 0, search = '') {
+  return adminGroupPageSchema.parse(await request.get(endpoints.adminAiGroups(offset, search)));
+}
+export function createAdminAiGroup(input: AdminAiEntityInput): Promise<void> {
+  return request.post(endpoints.adminAiGroup(), { ...input, source: 'local' });
+}
+export function updateAdminAiGroup(id: string, input: AdminAiEntityInput): Promise<void> {
+  return request.patch(endpoints.adminAiGroup(id), input);
+}
+export function deleteAdminAiGroup(id: string): Promise<void> {
+  return request.delete(endpoints.adminAiGroup(id));
+}
+export async function getAdminAiGroupMembers(id: string, offset = 0) {
+  return adminGroupMemberPageSchema.parse(
+    await request.get(endpoints.adminAiGroupMembers(id, offset)),
+  );
+}
+export function addAdminAiGroupMember(id: string, userId: string): Promise<void> {
+  return request.post(endpoints.adminAiGroupMember(id), { userId });
+}
+export function removeAdminAiGroupMember(id: string, userId: string): Promise<void> {
+  return request.delete(endpoints.adminAiGroupMember(id, userId));
 }

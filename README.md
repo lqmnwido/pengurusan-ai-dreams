@@ -1,261 +1,360 @@
-<p align="center">
-  <a href="https://librechat.ai">
-    <img src="client/public/assets/logo.svg" height="256">
-  </a>
-  <h1 align="center">
-    <a href="https://librechat.ai">LibreChat</a>
-  </h1>
-</p>
+# D-ReAMS Pengurusan AI
 
-<p align="center">
-  <strong>English</strong> ·
-  <a href="README.zh.md">中文</a>
-</p>
+D-ReAMS Pengurusan AI is this project's LibreChat-based chat and AI management application.
 
-<p align="center">
-  <a href="https://discord.librechat.ai"> 
-    <img
-      src="https://img.shields.io/discord/1086345563026489514?label=&logo=discord&style=for-the-badge&logoWidth=20&logoColor=white&labelColor=000000&color=blueviolet">
-  </a>
-  <a href="https://www.youtube.com/@LibreChat"> 
-    <img
-      src="https://img.shields.io/badge/YOUTUBE-red.svg?style=for-the-badge&logo=youtube&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-  <a href="https://docs.librechat.ai"> 
-    <img
-      src="https://img.shields.io/badge/DOCS-blue.svg?style=for-the-badge&logo=read-the-docs&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-  <a aria-label="Sponsors" href="https://github.com/sponsors/danny-avila">
-    <img
-      src="https://img.shields.io/badge/SPONSORS-brightgreen.svg?style=for-the-badge&logo=github-sponsors&logoColor=white&labelColor=000000&logoWidth=20">
-  </a>
-</p>
+This guide uses **http://localhost:2400** for the backend and built frontend. Run every command from the repository root unless stated otherwise.
 
-<p align="center">
-<a href="https://railway.com/deploy/librechat-official?referralCode=HI9hWz&utm_medium=integration&utm_source=readme&utm_campaign=librechat">
-  <img src="https://railway.com/button.svg" alt="Deploy on Railway" height="30">
-</a>
-<a href="https://template.cloud.sealos.io/deploy?templateName=librechat">
-  <img src="https://raw.githubusercontent.com/labring-actions/templates/main/Deploy-on-Sealos.svg" alt="Deploy on Sealos" height="30">
-</a>
-</p>
+## 1. What you need
 
-<p align="center">
-  <a href="https://www.librechat.ai/docs/translation">
-    <img 
-      src="https://img.shields.io/badge/dynamic/json.svg?style=for-the-badge&color=2096F3&label=locize&query=%24.translatedPercentage&url=https://api.locize.app/badgedata/4cb2598b-ed4d-469c-9b04-2ed531a8cb45&suffix=%+translated" 
-      alt="Translation Progress">
-  </a>
-</p>
+| Dependency  | Purpose                                                                                             | Required?                           |
+| ----------- | --------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Node.js     | Runs the application and builds its packages. Use the version in [`.nvmrc`](.nvmrc).                | Yes                                 |
+| npm         | Installs dependencies and runs commands. The version is recorded in [`package.json`](package.json). | Yes                                 |
+| MongoDB     | Stores users, conversations, agents, roles, and application settings.                               | Yes                                 |
+| AI provider | Supplies models, for example an existing Ollama or OpenAI-compatible server.                        | To generate AI responses            |
+| RAG server  | Extracts, indexes, and retrieves document content. Runs separately from this project.               | For document retrieval              |
+| MinIO / S3  | Stores uploaded objects when S3 storage is selected. Local storage is the default.                  | Optional                            |
+| Meilisearch | Provides conversation search.                                                                       | Optional                            |
+| Redis       | Provides shared cache and stream coordination.                                                      | Optional for a single local backend |
+| Keycloak    | Provides OpenID Connect sign-in.                                                                    | Optional                            |
 
-## 🚀 What's New in v0.8.9
+MongoDB and the optional services must already be running and reachable. Starting the Node backend does not start these services. PostgreSQL/pgvector settings belong to the separate RAG server, while this application uses `MONGO_URI`.
 
-- **Chat Projects:** Organize conversations with shared instructions and reference files.
-- **Account protection:** Register passkeys, change your email, and manage stronger account security controls.
-- **Agent Channels (beta):** Connect Agents to Slack with linked accounts, approvals, and feedback.
-- **Background Responses:** Save, review, cancel, and recover Agent API responses independently of a chat connection.
-- **SDK-backed Agents (experimental):** Register local or remote runtimes with authorized host-tool access.
-- **Tools and prompts:** Use MCP Apps, deferred Tool Search, clearer approvals, and Langfuse prompts in the catalog and Agent instructions.
-- **BYOM (highly experimental):** Enroll personal machines, select per-chat workspaces, copy attachments, and track pull requests.
-- **Agent controls:** Answer inline Ask User questions and follow resumable background Subagents with clearer task progress.
-- **Models:** Added Gemini 4 Hydrogen, GPT-6.1 Terra, Claude Fable 5.2, GPT Image 2.6 Sunburst/Flare, and restricted-access Mythos 5.2/GPT-6 Cyber.
-- **UI polish:** Deployment themes, chat controls, notifications, right-to-left layouts, restored drafts, thinking settings, and Read Aloud.
-- **Performance and security:** Faster chat loading, fewer composer re-renders, Node.js security updates, and stronger auth, file, and tool safeguards.
+## 2. Download and install
 
-Read the [full v0.8.9 changelog](https://www.librechat.ai/changelog/v0.8.9).
+```bash
+git clone https://github.com/lqmnwido/pengurusan-ai-dreams.git
+cd pengurusan-ai-dreams
+```
 
-# ✨ Features
+If you use nvm, select the repository's Node.js version:
 
-- 🖥️ **UI & Experience** inspired by ChatGPT with enhanced design and features
+```bash
+nvm install
+nvm use
+```
 
-- 🤖 **AI Model Selection**:  
-  - Anthropic (Claude), AWS Bedrock, OpenAI, Azure OpenAI, Google, Vertex AI, OpenAI Responses API (incl. Azure)
-  - [Custom Endpoints](https://www.librechat.ai/docs/quick_start/custom_endpoints): Use any OpenAI-compatible API with LibreChat, no proxy required
-  - Compatible with [Local & Remote AI Providers](https://www.librechat.ai/docs/configuration/librechat_yaml/ai_endpoints):
-    - Ollama, [AMD Lemonade](https://lemonade-server.ai/), groq, Cohere, Mistral AI, Apple MLX, koboldcpp, together.ai,
-    - OpenRouter, Helicone, Perplexity, ShuttleAI, Deepseek, Qwen, and more
+Install the locked dependencies:
 
-- 🔧 **[Code Interpreter API](https://www.librechat.ai/docs/features/code_interpreter)**: 
-  - Secure, Sandboxed Execution in Python, Node.js (JS/TS), Go, C/C++, Java, PHP, Rust, and Fortran
-  - Seamless File Handling: Upload, process, and download files directly
-  - No Privacy Concerns: Fully isolated and secure execution
-  - Open-Source & Self-Hostable: powered by [ClickHouse/code-interpreter](https://github.com/ClickHouse/code-interpreter)
+```bash
+npm ci
+```
 
-- 🔦 **Agents & Tools Integration**:  
-  - **[LibreChat Agents](https://www.librechat.ai/docs/features/agents)**:
-    - No-Code Custom Assistants: Build specialized, AI-driven helpers
-    - Agent Marketplace: Discover and deploy community-built agents
-    - Collaborative Sharing: Share agents with specific users and groups
-    - Flexible & Extensible: Use MCP Servers, tools, file search, code execution, and more
-    - [Skills](https://www.librechat.ai/docs/features/skills): Create reusable `SKILL.md` instruction bundles for manual, automatic, or always-on agent workflows
-    - [Agent Plugins](https://www.librechat.ai/docs/features/agent_plugins): Experimentally bundle deployment Skills and MCP servers into startup-loaded packages
-    - [Subagents](https://www.librechat.ai/docs/features/subagents): Delegate focused work to isolated child agent runs with their own context windows
-    - Agent Management API: Automate Agent, file, and Skill management with deployment-bound OIDC clients
-    - Attached Code Workspaces: Let Agents inspect, search, edit, and run commands in managed or personal workspaces (highly experimental)
-    - Compatible with Custom Endpoints, OpenAI, Azure, Anthropic, AWS Bedrock, Google, Vertex AI, Responses API, and more
-    - [Model Context Protocol (MCP) Support](https://modelcontextprotocol.io/clients#librechat) for Tools
+Install once from the root. npm also installs the dependencies for the workspaces under `api`, `client`, and `packages`.
 
-- 🔍 **Web Search**:  
-  - Search the internet and retrieve relevant information to enhance your AI context
-  - Combines search providers, content scrapers, and result rerankers for optimal results
-  - **Customizable Jina Reranking**: Configure custom Jina API URLs for reranking services
-  - **[Learn More →](https://www.librechat.ai/docs/features/web_search)**
+## 3. Create your `.env`
 
-- 🪄 **Generative UI with Code Artifacts**:  
-  - [Code Artifacts](https://youtu.be/GfTj7O4gmd0?si=WJbdnemZpJzBrJo3) create React, HTML, and Mermaid content directly in chat
-  - Open previews fullscreen and export Mermaid diagrams as SVG or PNG
+On a fresh checkout:
 
-- 🎨 **Image Generation & Editing**
-  - Text-to-image and image-to-image with [GPT-Image-1](https://www.librechat.ai/docs/features/image_gen#1--openai-image-tools-recommended)
-  - Text-to-image with [Stable Diffusion](https://www.librechat.ai/docs/features/image_gen#3--stable-diffusion-local), [Flux](https://www.librechat.ai/docs/features/image_gen#4--flux), or any [MCP server](https://www.librechat.ai/docs/features/image_gen#5--model-context-protocol-mcp)
-  - Produce stunning visuals from prompts or refine existing images with a single instruction
+```bash
+cp .env.example .env
+```
 
-- 💾 **Presets & Context Management**:  
-  - Create, Save, & Share Custom Presets  
-  - Switch between AI Endpoints and Presets mid-chat
-  - Edit, Resubmit, and Continue Messages with Conversation branching  
-  - Create and share prompts with specific users and groups
-  - [Fork Messages & Conversations](https://www.librechat.ai/docs/features/fork) for Advanced Context control
-  - Compact long conversations on demand while preserving recent context
+If `.env` already exists, edit it instead of replacing it. The full reference is [`.env.example`](.env.example); configure the settings below first and leave unused integrations disabled or empty.
 
-- 💬 **Multimodal & File Interactions**:  
-  - Upload and analyze images with Claude 3, GPT-4.5, GPT-4o, o1, Llama-Vision, and Gemini 📸  
-  - Chat with Files using Custom Endpoints, OpenAI, Azure, Anthropic, AWS Bedrock, & Google 🗃️
-  - Copy messages as formatted rich text for documents, email, and collaboration apps
+The backend automatically reads the root `.env`. You do not need to run a shell script or manually source the file. Exported process environment variables take precedence over the file. Restart the backend after changing its configuration.
 
-- 🌎 **Multilingual UI**:
-  - English, 中文 (简体), 中文 (繁體), العربية, Deutsch, Español, Français, Italiano
-  - Polski, Português (PT), Português (BR), Русский, 日本語, Svenska, 한국어, Tiếng Việt
-  - Türkçe, Nederlands, עברית, Català, Čeština, Dansk, Eesti, فارسی
-  - Suomi, Magyar, Հայերեն, Bahasa Indonesia, ქართული, Latviešu, ไทย, ئۇيغۇرچە
+Use `NAME=value` syntax, one setting per line. For example, use `admin_ai=admin_sistem@yopmail.com`, **not** `admin_ai:admin_sistem@yopmail.com`. Do not commit `.env` or copy real passwords into documentation.
 
-- 🧠 **Reasoning UI**:  
-  - Dynamic Reasoning UI for Chain-of-Thought/Reasoning AI models like DeepSeek-R1
+### Basic local settings
 
-- 🎨 **Customizable Interface**:  
-  - Customizable Dropdown & Interface that adapts to both power users and newcomers
-  - Light, dark, system, and high-contrast appearance modes
+Find and edit these entries in the copied `.env`; avoid adding duplicate definitions elsewhere in the file.
 
-- 📈 **Observability**:
-  - Export traces and logs with OpenTelemetry and connect Langfuse for Agent and model insights
+```dotenv
+APP_TITLE="D-ReAMS Pengurusan AI"
+HOST=localhost
+PORT=2400
+DOMAIN_CLIENT=http://localhost:2400
+DOMAIN_SERVER=http://localhost:2400
 
-- 🌊 **[Resumable Streams](https://www.librechat.ai/docs/features/resumable_streams)**:  
-  - Never lose a response: AI responses automatically reconnect and resume if your connection drops
-  - Multi-Tab & Multi-Device Sync: Open the same chat in multiple tabs or pick up on another device
-  - Production-Ready: Works from single-server setups to horizontally scaled deployments with Redis
+MONGO_URI=mongodb://127.0.0.1:27017/LibreChat
 
-- 🗣️ **Speech & Audio**:  
-  - Chat hands-free with Speech-to-Text and Text-to-Speech  
-  - Automatically send and play Audio  
-  - Supports OpenAI, Azure OpenAI, and Elevenlabs
+ALLOW_EMAIL_LOGIN=true
+ALLOW_REGISTRATION=false
+ALLOW_SOCIAL_LOGIN=false
+ALLOW_SOCIAL_REGISTRATION=false
+ALLOW_PASSWORD_RESET=false
 
-- 📥 **Import & Export Conversations**:  
-  - Import Conversations from LibreChat, ChatGPT, Chatbot UI  
-  - Export conversations as screenshots, markdown, text, json
+# Local HTTP only. Use secure cookies with HTTPS in production.
+SESSION_COOKIE_SECURE=false
 
-- 🔍 **Search & Discovery**:  
-  - Search all messages/conversations
+# Leave blank to disable automatic administrator assignment.
+admin_ai=admin_sistem@yopmail.com
 
-- 👥 **Multi-User & Secure Access**:
-  - Multi-User, Secure Authentication with OAuth2, LDAP, & Email Login Support
-  - Built-in Moderation, and Token spend tools
+SEARCH=false
+USE_REDIS=false
+```
 
-- 🎛️ **[Admin Panel](https://www.librechat.ai/docs/features/admin_panel)**:
-  - Browser-based UI to manage users, groups, roles, and configuration overrides
-  - Edit settings and per-role/group permissions live, without redeploying
-  - Bundled with the Docker Compose stacks for one-command setup
+| Setting                     | Explanation                                                                                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_TITLE`                 | Application/browser title.                                                                                                                                                              |
+| `HOST`                      | Address the backend listens on. `localhost` accepts local connections. Use `0.0.0.0` inside a container or when listening on all IPv4 interfaces.                                       |
+| `PORT`                      | Backend listening port. This guide uses `2400`; the example file starts with `3080`.                                                                                                    |
+| `DOMAIN_CLIENT`             | URL users open in their browser. Used for frontend redirects.                                                                                                                           |
+| `DOMAIN_SERVER`             | URL used to reach the backend, including authentication routes. For the built application, it normally matches `DOMAIN_CLIENT`.                                                         |
+| `MONGO_URI`                 | MongoDB connection string, including database name. Use your database server's hostname, credentials, and authentication options when connecting remotely.                              |
+| `ALLOW_EMAIL_LOGIN`         | Enables local email/password authentication.                                                                                                                                            |
+| `ALLOW_REGISTRATION`        | Allows users to register through the application. The example above disables it; create your initial local account using the command below.                                             |
+| `ALLOW_SOCIAL_LOGIN`        | Enables configured external sign-in providers.                                                                                                                                          |
+| `ALLOW_SOCIAL_REGISTRATION` | Allows an external provider to create a local account on first sign-in.                                                                                                                 |
+| `ALLOW_PASSWORD_RESET`      | Enables password reset. Configure email delivery before enabling it.                                                                                                                    |
+| `SESSION_COOKIE_SECURE`     | Set `false` for this local HTTP example. Use `true` with public HTTPS, or leave unset to use the application's default behavior.                                                        |
+| `admin_ai`                  | One verified account email to grant the built-in `ADMIN` role after successful authentication. Displayed as **Super administrator**. It does not create an account or verify its email. |
+| `SEARCH`                    | Enables Meilisearch conversation search.                                                                                                                                                |
+| `USE_REDIS`                 | Enables Redis-backed shared state. Keep disabled for the basic local setup.                                                                                                             |
+| `TRUST_PROXY`               | Controls trusted reverse-proxy hops. Review it for your deployment instead of assuming the example's `1` fits every proxy chain.                                                        |
 
-- ⚙️ **Configuration & Deployment**:  
-  - Configure Proxy, Reverse Proxy, Docker, & many Deployment options  
-  - Use [S3 with CloudFront](https://www.librechat.ai/docs/configuration/cdn/cloudfront) for stable media links, edge delivery, signed cookies, and secured downloads
-  - Use completely local or deploy on the cloud
+For a remote authenticated MongoDB, a connection might look like:
 
-- 📖 **Open-Source & Community**:  
-  - Completely Open-Source & Built in Public  
-  - Community-driven development, support, and feedback
+```dotenv
+MONGO_URI=mongodb://APP_USER:URL_ENCODED_PASSWORD@DB_HOST:27017/LibreChat?authSource=admin
+```
 
-[For a thorough review of our features, see our docs here](https://docs.librechat.ai/) 📚
+Replace every placeholder and use the `authSource` where that user was created. Encode special characters in the username/password as URL components.
 
-## 🪶 All-In-One AI Conversations with LibreChat
+### Generate persistent secrets
 
-LibreChat is a self-hosted AI chat platform that unifies all major AI providers in a single, privacy-focused interface.
+Generate values locally with:
 
-Beyond chat, LibreChat provides AI Agents, Model Context Protocol (MCP) support, Artifacts, Code Interpreter, custom actions, conversation search, and enterprise-ready multi-user authentication.
+```bash
+node -e 'const { randomBytes } = require("node:crypto"); for (const [name, bytes] of [["JWT_SECRET", 32], ["JWT_REFRESH_SECRET", 32], ["CREDS_KEY", 32], ["CREDS_IV", 16]]) console.log(name + "=" + randomBytes(bytes).toString("hex"))'
+```
 
-Open source, actively developed, and built for anyone who values control over their AI infrastructure.
+Copy the four generated lines into the existing entries in `.env`:
 
----
+| Setting              | Purpose                                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`         | Signs application access tokens. Must also match the separate RAG server's `JWT_SECRET` when using that integration.        |
+| `JWT_REFRESH_SECRET` | Signs refresh tokens used to renew a login session. Use a different value from `JWT_SECRET`.                                |
+| `CREDS_KEY`          | Encrypts stored provider credentials; use the generated 64-character hexadecimal value.                                     |
+| `CREDS_IV`           | Encryption initialization value expected by the credential configuration; use the generated 32-character hexadecimal value. |
 
-## 🌐 Resources
+Keep these values stable across restarts and replicas. Replacing JWT secrets invalidates sessions; replacing credential encryption values can prevent existing credentials from being decrypted. If secrets are left blank, startup can create temporary values in `.env.temp`; use explicit persistent values for a lasting installation.
 
-**GitHub Repo:**
-  - **RAG API:** [github.com/LibreChat-AI/rag-api](https://github.com/LibreChat-AI/rag-api)
-  - **Website:** [github.com/LibreChat-AI/librechat.ai](https://github.com/LibreChat-AI/librechat.ai)
+## 4. Build and start
 
-**Other:**
-  - **Website:** [librechat.ai](https://librechat.ai)
-  - **Documentation:** [librechat.ai/docs](https://librechat.ai/docs)
-  - **Blog:** [librechat.ai/blog](https://librechat.ai/blog)
+For the normal local setup, run:
 
----
+```bash
+npm run frontend
+npm run backend
+```
 
-## 📝 Changelog
+Then open **http://localhost:2400/login**.
 
-Keep up with the latest updates by visiting the releases page and notes:
-- [Releases](https://github.com/LibreChat-AI/LibreChat/releases)
-- [Changelog](https://www.librechat.ai/changelog) 
+| Command                  | What it does                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run frontend`       | Builds the shared packages and frontend into `client/dist`, then exits. Run on first setup and after frontend/shared-package changes. |
+| `npm run backend`        | Starts the Node.js backend in production mode. It also serves the built frontend on `PORT`; keep this terminal running.               |
+| `npm run backend:dev`    | Starts the backend with source watching for backend development. Rebuild changed TypeScript packages when needed.                     |
+| `npm run frontend:dev`   | Starts the Vite frontend development server with hot reload. Requires the backend separately; see the development section.            |
+| `npm run build:packages` | Rebuilds shared workspace packages without rebuilding the app frontend.                                                               |
 
-**⚠️ Please consult the [changelog](https://www.librechat.ai/changelog) for breaking changes before updating.**
+Stop a foreground server with **Ctrl+C in its terminal**. If a backend is already running, stop it before starting another on the same port.
 
----
+After running `npm run frontend` again, **restart the running backend**. The backend loads its HTML shell at startup; keeping an older process running after a rebuild can leave it referencing removed JavaScript files and cause a blank/loading page.
 
-## ⭐ Star History
+### Create the initial local administrator
 
-<p align="center">
-  <a href="https://www.star-history.com/?type=date&repos=danny-avila%2FLibreChat">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&theme=dark&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-      <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=danny-avila/LibreChat&type=date&legend=top-left&sealed_token=CXsk3L39t1nlibOv3pQloYwrz8R_yXxCAe1X3DG8sEnmu3PZvzSRZGf7JvisknF83yXqMwR6IcuKLolIQBulChAOseTYP1TDglfT6clOHXzspF-DJhmmsnGasrGpLfCeOEU56Bx761CJp9xDxza5rbyXW3F1GqWNtDf9pMroBq86vS70ilRWu16VyucF" />
-    </picture>
-  </a>
-</p>
+After the first build, open another terminal in the repository root and run:
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/4685" target="_blank" style="padding: 10px;">
-    <img src="https://trendshift.io/api/badge/repositories/4685" alt="LibreChat-AI%2FLibreChat | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
-  </a>
-  <a href="https://runacap.com/ross-index/q1-24/" target="_blank" rel="noopener" style="margin-left: 20px;">
-    <img style="width: 260px; height: 56px" src="https://runacap.com/wp-content/uploads/2024/04/ROSS_badge_white_Q1_2024.svg" alt="ROSS Index - Fastest Growing Open-Source Startups in Q1 2024 | Runa Capital" width="260" height="56"/>
-  </a>
-</p>
+```bash
+npm run create-user
+```
 
----
+Answer the prompts with the same email configured in `admin_ai`, a username, and a password. Mark the email verified only after confirming that you control the account. This is an operator command that writes to the configured MongoDB; it does not require public registration to be enabled.
 
-## ✨ Contributions
+Sign in using the **Akaun LibreChat** option when Keycloak is also offered. Following successful authentication, the matching verified account receives the `ADMIN` role and can open **Users & Roles** at `/control/user-roles` to manage other users' roles.
 
-Contributions, suggestions, bug reports and fixes are welcome!
+For an existing account, sign in normally. An unverified email is not automatically promoted, even if `ALLOW_UNVERIFIED_EMAIL_LOGIN=true` permits ordinary sign-in.
 
-For new features, components, or extensions, please open an issue and discuss before sending a PR.
+## 5. Configure the AI provider and application features
 
-If you'd like to help translate LibreChat into your language, we'd love your contribution! Improving our translations not only makes LibreChat more accessible to users around the world but also enhances the overall user experience. Please check out our [Translation Guide](https://www.librechat.ai/docs/translation).
+[`.env`](.env.example) supplies connection details and secrets. [`librechat.yaml`](librechat.yaml) configures application features, endpoint definitions, file storage strategy, and interface settings.
 
----
+This checkout's YAML already defines an Ollama endpoint at `http://127.0.0.1:11434/v1`. Change that endpoint's `baseURL` and model list to match your server and installed models. The model names in YAML do not install the models or guarantee that they are available.
 
-## 💖 This project exists in its current state thanks to all the people who contribute
+API Services is enabled in YAML with:
 
-<a href="https://github.com/LibreChat-AI/LibreChat/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LibreChat-AI/LibreChat" />
-</a>
+```yaml
+interface:
+  apiServices: true
+```
 
----
+Merge configuration changes into the existing YAML sections instead of duplicating a top-level key or replacing the rest of the file. Restart the backend after changing YAML. Existing database-backed provider/settings overrides may also affect the effective configuration shown in the management UI.
 
-## 🎉 Special Thanks
+The shipped YAML also configures D-ReAMS `registration.pentadbiran` integration for Keycloak identity and role lookup. Review its gateway URL and role mapping when enabling SSO in another environment. Local account creation using `npm run create-user` is available for initial operator setup.
 
-We thank [Locize](https://locize.com) for their translation management tools that support multiple languages in LibreChat.
+## 6. Optional integrations and their `.env` settings
 
-<p align="center">
-  <a href="https://locize.com" target="_blank" rel="noopener noreferrer">
-    <img src="https://github.com/user-attachments/assets/d6b70894-6064-475e-bb65-92a9e23e0077" alt="Locize Logo" height="50">
-  </a>
-</p>
+Enable only the integrations your installation uses. The basic application can start without these services when their dependent features are disabled.
+
+### Separate RAG server
+
+```dotenv
+RAG_API_URL=http://127.0.0.1:8000
+```
+
+| Setting                                    | Explanation                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `RAG_API_URL`                              | HTTP address the LibreChat backend uses to reach the separate RAG service.         |
+| `JWT_SECRET`                               | Must match the RAG service's secret so it can validate requests from this backend. |
+| `RAG_OPENAI_API_KEY`, `RAG_OPENAI_BASEURL` | Optional overrides used by supported RAG requests; configure only when needed.     |
+
+Configure PostgreSQL/pgvector, embeddings, and the RAG listening port in the **RAG server's own `.env`**. Those are separate from LibreChat's MongoDB and server port. If LibreChat runs in a container, `127.0.0.1` refers to that container: use the RAG service's reachable hostname/address instead.
+
+### MinIO / S3 upload storage
+
+LibreChat uses the existing AWS-compatible variable names for MinIO:
+
+```dotenv
+AWS_ENDPOINT_URL=http://127.0.0.1:9000
+AWS_ACCESS_KEY_ID=YOUR_MINIO_ACCESS_KEY
+AWS_SECRET_ACCESS_KEY=YOUR_MINIO_SECRET_KEY
+AWS_REGION=us-east-1
+AWS_BUCKET_NAME=librechat-uploads
+AWS_FORCE_PATH_STYLE=true
+```
+
+| Setting                                      | Explanation                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `AWS_ENDPOINT_URL`                           | MinIO S3 API URL, including scheme and port. Use the S3 API port, not the MinIO console port.     |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials with access to the selected bucket.                                                   |
+| `AWS_REGION`                                 | Region accepted by your S3-compatible service; use its configured region.                         |
+| `AWS_BUCKET_NAME`                            | Bucket selected for LibreChat uploads. Create it and grant the required object permissions first. |
+| `AWS_FORCE_PATH_STYLE`                       | Set `true` for a typical MinIO installation using path-style bucket URLs.                         |
+
+Select S3 storage by adding/updating this top-level YAML setting:
+
+```yaml
+fileStrategy: s3
+```
+
+Without this selection, the default strategy remains local storage. Upload/download URLs may also need to be reachable by browsers or model providers, depending on the file operation.
+
+Selecting a bucket does **not** automatically discover or index files in that bucket or other buckets. Existing external files need a separate ingestion workflow into the RAG/document pipeline.
+
+### Keycloak sign-in
+
+```dotenv
+ALLOW_SOCIAL_LOGIN=true
+ALLOW_SOCIAL_REGISTRATION=true
+OPENID_ISSUER=https://keycloak.example.com/realms/YOUR_REALM
+OPENID_CLIENT_ID=YOUR_CLIENT_ID
+OPENID_CLIENT_SECRET=YOUR_CLIENT_SECRET
+OPENID_SESSION_SECRET=YOUR_GENERATED_SESSION_SECRET
+OPENID_SCOPE="openid profile email"
+OPENID_CALLBACK_URL=/oauth/openid/callback
+OPENID_BUTTON_LABEL=Keycloak
+OPENID_AUTO_REDIRECT=false
+OPENID_PASSWORD_GRANT_ENABLED=false
+```
+
+| Setting                                    | Explanation                                                                                                                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENID_ISSUER`                            | Realm issuer URL used for provider discovery.                                                                                                                                            |
+| `OPENID_CLIENT_ID`, `OPENID_CLIENT_SECRET` | Application client registered in Keycloak. For a public client, leave the secret empty and set `OPENID_USE_PKCE=true`.                                                                   |
+| `OPENID_SESSION_SECRET`                    | Separate persistent session secret. Generate with `node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))'`.                                                       |
+| `OPENID_CALLBACK_URL`                      | Callback route. Register `http://localhost:2400/oauth/openid/callback` as an allowed redirect URI for this local setup.                                                                  |
+| `OPENID_AUTO_REDIRECT`                     | Whether to redirect directly to the provider instead of displaying the login choices.                                                                                                    |
+| `OPENID_PASSWORD_GRANT_ENABLED`            | Enables the separate Keycloak username/password form when `true`; requires compatible client/realm Direct Access Grant configuration. Leave `false` for the browser redirect flow above. |
+
+Keep `ALLOW_EMAIL_LOGIN=true` if local sign-in must remain available. `ALLOW_SOCIAL_REGISTRATION=true` permits first-time SSO account creation; disable it if accounts must be provisioned beforehand.
+
+### Conversation search, Redis, and email
+
+| Feature             | Settings to configure                                                                                               | Explanation                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Conversation search | `SEARCH=true`, `MEILI_HOST=http://127.0.0.1:7700`, `MEILI_MASTER_KEY=YOUR_KEY`                                      | Use the URL and key of your existing Meilisearch server.                                                                                                                                         |
+| Redis               | `USE_REDIS=true`, `REDIS_URI=redis://127.0.0.1:6379`                                                                | Points to an existing Redis server. Review the Redis section in `.env.example` for authentication, TLS, streams, or cluster settings.                                                            |
+| SMTP email          | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_ENCRYPTION`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_FROM_NAME` | Configure your mail server's connection and sender. Set `ALLOW_PASSWORD_RESET=true` only when delivery works. Leave credentials empty only if your SMTP server permits unauthenticated delivery. |
+| Hosted AI providers | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_KEY`                                                                 | Set a server-side key for providers you use, or retain `user_provided` to let users supply their own keys where supported.                                                                       |
+
+## 7. Frontend development with hot reload
+
+Build once using `npm run frontend`. For development on a separate frontend port, change these URLs in `.env`:
+
+```dotenv
+PORT=2400
+DOMAIN_CLIENT=http://localhost:3090
+DOMAIN_SERVER=http://localhost:2400
+```
+
+Terminal 1 — backend:
+
+```bash
+npm run backend:dev
+```
+
+Terminal 2 — frontend (Linux/macOS):
+
+```bash
+HOST=localhost PORT=3090 BACKEND_PORT=2400 npm run frontend:dev
+```
+
+Open **http://localhost:3090/login**. The frontend proxies `/api` and `/oauth` requests to the backend on `2400`. The command's `PORT=3090` applies only to that frontend process; it does not change the backend `.env` port. `BACKEND_PORT` must match the backend port because Vite otherwise targets `3080`.
+
+Restart development processes after changing `.env`. Changes to shared TypeScript packages may require `npm run build:packages` and a backend restart. To return to the built application, restore both domain URLs to `http://localhost:2400`, rebuild with `npm run frontend`, and restart with `npm run backend`.
+
+## 8. Check startup and resolve common problems
+
+```bash
+curl -f http://localhost:2400/health
+curl -f http://localhost:2400/readyz
+```
+
+`/health` reports that the HTTP server is responding. `/readyz` reports application readiness. Neither confirms that an optional AI provider, MinIO bucket, or document-retrieval request works end to end; test the feature you configured as well.
+
+| Problem                                                       | What to check                                                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blank page / loading forever after a build                    | Stop the old backend, complete `npm run frontend`, then start `npm run backend` again. Hard refresh the browser after the restart.              |
+| `EADDRINUSE`                                                  | Another process is using `PORT`. Stop the correct existing process or choose another port and update the domain URLs.                           |
+| MongoDB connection error                                      | Verify `MONGO_URI`, server availability, credentials, authentication database, and network access.                                              |
+| Missing `@librechat/*` package build or missing `client/dist` | Run `npm ci`, then `npm run frontend` from the root.                                                                                            |
+| Development frontend cannot reach API                         | Set `BACKEND_PORT=2400` in the frontend command and confirm the backend is running.                                                             |
+| Login returns to the login page                               | Check public domain URLs, local HTTP cookie settings, and the configured authentication provider.                                               |
+| Configured admin remains a normal user                        | Verify the exact `admin_ai` email, account email verification, and that the backend was restarted; then sign in again.                          |
+| RAG connection warning                                        | Start the separate RAG service and check `RAG_API_URL`, networking, and matching JWT secrets if using document retrieval.                       |
+| JavaScript heap out of memory while building/typechecking     | Retry with more Node memory, for example `NODE_OPTIONS=--max-old-space-size=8192 npm run frontend`, on a machine with sufficient available RAM. |
+
+## Managed datasets and saved AI tests
+
+Open **AI → Datasets → Documents** (`/ai/datasets/documents`) to add a named dataset, edit its description/tags, and select indexed documents. To replace or reindex a document, edit the dataset, select the document in the replacement field, upload its updated file, wait for indexing, and save. Deleting a dataset keeps the underlying documents and source objects.
+
+The document library below the datasets still supports direct upload and configured API/MinIO imports. Dataset records organize RAG documents; they are not model fine-tuning jobs. Document indexing requires the separate RAG service.
+
+Open **AI → Testing** to select a model or agent and generate a response. Enter a result title and choose **Save test result** to persist the input, response, model configuration, elapsed time, and available token count. Unsaved runs remain transient. **Saved test results** (`/ai/testing/results`) lists saved snapshots and lets you reopen or delete them. Saved results and datasets are private to their owning user and tenant and are removed during account erasure.
+
+Administrators can manage access through **AI → Access → Users & Roles** (`/ai/access/users`). The Users tab supports global name/email search and explicit Save/Cancel role assignment. The Roles tab creates custom roles with standard USER feature permissions and supports editing/deleting custom roles. The Groups tab creates local groups and manages their members; directory-managed groups are read-only here. Built-in roles and your own role remain protected.
+
+Optional limits can be merged into the existing YAML sections:
+
+```yaml
+knowledgeBase:
+  enabled: true
+  datasetPageSize: 20
+  maxDatasetFiles: 1000
+endpoints:
+  playground:
+    enabled: true
+    historyEnabled: true
+    historyPageSize: 20
+    maxSavedPromptChars: 100000
+    maxResponseBytes: 4194304
+```
+
+`historyEnabled: false` disables saved-result APIs. `maxResponseBytes` also bounds the complete saved-result payload. Dataset updates use revisions: if another session changes a dataset, cancel and reopen the latest version before saving.
+
+## Production notes
+
+Build the frontend and packages before starting the runtime backend. A Dockerfile packages that build and runtime into an image; it does not replace the backend process. Use a process supervisor or container runtime to keep the backend running.
+
+Set real HTTPS domain URLs, secure cookies, persistent secrets, and database/storage connections. In containers, use reachable service names rather than host-local `localhost` addresses. Persist MongoDB and file storage, and provide `.env` values through your deployment's environment/secret configuration. Never include the local `.env` in a committed image or repository.
+
+## Project references
+
+- [Full environment reference](.env.example)
+- [Application configuration](librechat.yaml)
+- [Contributor guidance](AGENTS.md)
+- [Upstream LibreChat](https://github.com/LibreChat-AI/LibreChat)
+- [License](LICENSE)

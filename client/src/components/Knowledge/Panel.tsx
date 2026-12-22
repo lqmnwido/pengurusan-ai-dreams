@@ -13,9 +13,10 @@ import {
 import type { KnowledgeImport, TFile } from 'librechat-data-provider';
 import { useGetFiles, useUploadFileMutation } from '~/data-provider';
 import { invalidateRecentFiles } from '~/utils/files';
+import Datasets from '~/components/AI/Datasets';
 import { useLocalize } from '~/hooks';
 
-export default function KnowledgePanel() {
+function DocumentLibrary() {
   const localize = useLocalize();
   const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
@@ -196,5 +197,14 @@ export default function KnowledgePanel() {
         )}
       </div>
     </section>
+  );
+}
+
+export default function KnowledgePanel() {
+  return (
+    <div className="space-y-6 p-4">
+      <Datasets />
+      <DocumentLibrary />
+    </div>
   );
 }

@@ -301,6 +301,8 @@ it.each([
   '/api/admin/oauth/refresh',
   '/api/admin/config/user/user-123/fields',
   '/api/models/test',
+  '/api/models/tests',
+  '/dreams/api/models/tests/7ec89d46-d728-46f0-9f2f-e299f33a91cf',
   '/api/models/test/agents/agent_example',
   '/api/admin/config/tenant/tenant-123/changes',
   '/api/admin/langfuse/connection',

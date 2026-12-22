@@ -1,18 +1,121 @@
-import { useState } from 'react';
-import { Button, Spinner } from '@librechat/client';
+import { useEffect, useState } from 'react';
+import { ShieldCheck, UsersRound, UserRound } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataService, MutationKeys, QueryKeys, SystemRoles } from 'librechat-data-provider';
+import { Button, Dropdown, Tabs, TabsList, TabsTrigger, TabsContent } from '@librechat/client';
+import type { AdminAiUser, AdminAiRole } from 'librechat-data-provider';
+import { Failure, Loading, SearchForm, Pages, Person, mutationError } from './access/common';
 import { useAuthContext, useLocalize } from '~/hooks';
+import Groups from './access/Groups';
+import Roles from './access/Roles';
+
+function RolePicker({
+  person,
+  roles,
+  own,
+}: {
+  person: AdminAiUser;
+  roles: AdminAiRole[];
+  own: boolean;
+}) {
+  const localize = useLocalize();
+  const client = useQueryClient();
+  const [draft, setDraft] = useState(person.role);
+  useEffect(() => setDraft(person.role), [person.role]);
+  const assign = useMutation(
+    [MutationKeys.adminAiRole, person.id],
+    () =>
+      dataService.assignAdminAiRole({ userId: person.id, role: draft, previousRole: person.role }),
+    {
+      retry: false,
+      onSuccess: () =>
+        Promise.all(
+          [QueryKeys.adminAiUsers, QueryKeys.roles, QueryKeys.adminAiRoles].map((key) =>
+            client.invalidateQueries([key]),
+          ),
+        ),
+      onError: () => {
+        void client.invalidateQueries([QueryKeys.adminAiUsers]);
+      },
+    },
+  );
+  const options = roles.map((role) => ({ value: role.name, label: role.name }));
+  if (!roles.some((role) => role.name === person.role))
+    options.unshift({ value: person.role, label: person.role });
+  const changed = draft !== person.role;
+  return (
+    <div className="w-full min-w-0 space-y-2 sm:w-64">
+      <Dropdown
+        variant="field"
+        value={draft}
+        options={options}
+        searchable
+        sameWidth
+        ariaLabel={localize('com_ai_admin_assign_role', { 0: person.email })}
+        searchPlaceholder={localize('com_access_search_roles')}
+        searchEmptyText={localize('com_access_no_results')}
+        disabled={own || assign.isLoading}
+        className="w-full"
+        onChange={(value) => {
+          assign.reset();
+          setDraft(value);
+        }}
+      />
+      {own && <p className="text-text-secondary text-xs">{localize('com_access_own_role')}</p>}
+      {changed && !own && (
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            disabled={assign.isLoading}
+            aria-label={localize('com_access_save_role_named', {
+              name: person.name || person.email,
+            })}
+            onClick={() => assign.mutate()}
+          >
+            {localize('com_ui_save')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={assign.isLoading}
+            onClick={() => {
+              setDraft(person.role);
+              assign.reset();
+            }}
+          >
+            {localize('com_ui_cancel')}
+          </Button>
+        </div>
+      )}
+      {assign.isLoading && (
+        <p role="status" className="text-text-secondary text-xs">
+          {localize('com_access_saving')}
+        </p>
+      )}
+      {assign.isError && (
+        <p role="alert" className="text-sm">
+          {localize(mutationError(assign.error))}
+        </p>
+      )}
+      {assign.isSuccess && (
+        <p role="status" className="text-text-secondary text-xs">
+          {localize('com_ai_admin_saved')}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function Users() {
   const localize = useLocalize();
   const { user } = useAuthContext();
-  const client = useQueryClient();
   const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState('');
+  const [notice, setNotice] = useState(false);
   const enabled = user?.role === SystemRoles.ADMIN;
   const users = useQuery(
-    [QueryKeys.adminAiUsers, user?.id, offset],
-    () => dataService.getAdminAiUsers(offset),
+    [QueryKeys.adminAiUsers, user?.id, offset, search],
+    () => dataService.getAdminAiUsers(offset, search),
     { enabled, retry: false },
   );
   const roles = useQuery(
@@ -28,106 +131,143 @@ export default function Users() {
     },
     { enabled, retry: false },
   );
-  const assign = useMutation([MutationKeys.adminAiRole], dataService.assignAdminAiRole, {
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries([QueryKeys.adminAiUsers]),
-        client.invalidateQueries([QueryKeys.roles]),
-      ]);
-    },
-  });
+  const groups = useQuery(
+    [QueryKeys.adminAiGroups, user?.id, 0, ''],
+    () => dataService.getAdminAiGroups(0, ''),
+    { enabled, retry: false },
+  );
   if (!enabled) return <p role="status">{localize('com_ai_permission_required')}</p>;
-  if (users.isLoading || roles.isLoading)
-    return (
-      <div role="status" className="flex items-center gap-2">
-        <Spinner size={20} />
-        {localize('com_ui_loading')}
-      </div>
-    );
-  if (users.isError || roles.isError)
-    return (
-      <div role="alert" className="space-y-3">
-        <p>{localize('com_ai_admin_error')}</p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            if (users.isError) void users.refetch();
-            if (roles.isError) void roles.refetch();
-          }}
-        >
-          {localize('com_ui_retry')}
-        </Button>
-      </div>
-    );
+  const stats = [
+    { title: 'com_access_users' as const, icon: UserRound, total: users.data?.total },
+    { title: 'com_access_roles' as const, icon: ShieldCheck, total: roles.data?.length },
+    { title: 'com_access_groups' as const, icon: UsersRound, total: groups.data?.total },
+  ];
   return (
     <section
       aria-label={localize('com_ai_admin_title')}
-      className="mx-auto w-full max-w-5xl space-y-4"
+      className="mx-auto w-full max-w-7xl space-y-6"
     >
-      <p className="text-text-secondary text-sm">{localize('com_ai_admin_description')}</p>
-      {assign.isError && (
-        <p role="alert" className="text-text-destructive">
-          {localize('com_ai_admin_assign_error')}
+      <header className="space-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight">{localize('com_access_title')}</h2>
+        <p className="text-text-secondary max-w-3xl text-sm">
+          {localize('com_access_description')}
+        </p>
+      </header>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {stats.map(({ title, icon: Icon, total }) => (
+          <div
+            key={title}
+            className="border-border-light flex items-center gap-3 rounded-lg border p-4"
+          >
+            <Icon aria-hidden className="text-text-secondary size-5" />
+            <div>
+              <dt className="text-text-secondary text-sm">{localize(title)}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{total ?? '—'}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+      {notice && (
+        <p role="status" className="border-border-light rounded-lg border p-3 text-sm">
+          {localize('com_access_saved')}
         </p>
       )}
-      {assign.isSuccess && <p role="status">{localize('com_ai_admin_saved')}</p>}
-      {!users.data?.users.length && <p role="status">{localize('com_ai_admin_empty')}</p>}
-      <ul className="space-y-3">
-        {users.data?.users.map((person) => (
-          <li
-            key={person.id}
-            className="border-border-light flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
-          >
-            <div>
-              <h2 className="font-medium">{person.name || person.email}</h2>
-              <p className="text-text-secondary text-sm">{person.email}</p>
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <span>{localize('com_ai_admin_role')}</span>
-              <select
-                aria-label={localize('com_ai_admin_assign_role', { 0: person.email })}
-                value={person.role}
-                className="border-border-light bg-surface-primary text-text-primary rounded-md border px-3 py-2"
-                disabled={assign.isLoading || person.id === user?.id}
-                onChange={(event) =>
-                  assign.mutate({
-                    userId: person.id,
-                    role: event.target.value,
-                    previousRole: person.role,
-                  })
-                }
-              >
-                {!roles.data?.some((role) => role.name === person.role) && (
-                  <option value={person.role}>{person.role}</option>
-                )}
-                {roles.data?.map((role) => (
-                  <option key={role.name} value={role.name}>
-                    {role.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <div className="flex justify-end gap-2">
-        <Button
-          variant="outline"
-          disabled={offset === 0 || assign.isLoading}
-          onClick={() => setOffset(Math.max(0, offset - (users.data?.limit ?? 20)))}
-        >
-          {localize('com_ui_prev')}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={
-            !users.data || offset + users.data.limit >= users.data.total || assign.isLoading
-          }
-          onClick={() => setOffset(offset + (users.data?.limit ?? 20))}
-        >
-          {localize('com_ui_next')}
-        </Button>
-      </div>
+      <Tabs defaultValue="users" onValueChange={() => setNotice(false)}>
+        <TabsList aria-label={localize('com_access_title')}>
+          <TabsTrigger value="users">{localize('com_access_users')}</TabsTrigger>
+          <TabsTrigger value="roles">{localize('com_access_roles')}</TabsTrigger>
+          <TabsTrigger value="groups">{localize('com_access_groups')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="users">
+          <div className="space-y-4">
+            <SearchForm
+              value={search}
+              label={localize('com_access_search_users')}
+              submit={(value) => {
+                setSearch(value);
+                setOffset(0);
+              }}
+            />
+            {(users.isLoading || roles.isLoading) && <Loading />}
+            {(users.isError || roles.isError) && (
+              <Failure
+                retry={() => {
+                  if (users.isError) void users.refetch();
+                  if (roles.isError) void roles.refetch();
+                }}
+              />
+            )}
+            {!users.isLoading && !roles.isLoading && !users.isError && !roles.isError && (
+              <>
+                <div className="border-border-light overflow-x-auto rounded-lg border">
+                  <table className="w-full border-collapse text-start text-sm">
+                    <thead className="bg-surface-secondary text-text-secondary">
+                      <tr>
+                        <th scope="col" className="px-4 py-3 text-start font-medium">
+                          {localize('com_access_person')}
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-start font-medium">
+                          {localize('com_access_sign_in')}
+                        </th>
+                        <th scope="col" className="px-4 py-3 text-start font-medium">
+                          {localize('com_ai_admin_role')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-border-light divide-y">
+                      {users.data?.users.map((person) => (
+                        <tr key={person.id} className="align-top">
+                          <td className="min-w-48 px-4 py-4">
+                            <Person
+                              name={person.name}
+                              email={person.email}
+                              own={person.id === user?.id}
+                            />
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className="bg-surface-secondary text-text-secondary inline-flex rounded-md px-2 py-1 text-xs">
+                              {localize(
+                                !person.provider || person.provider === 'local'
+                                  ? 'com_access_local'
+                                  : 'com_access_sso',
+                              )}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <RolePicker
+                              person={person}
+                              roles={roles.data ?? []}
+                              own={person.id === user?.id}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {!users.data?.users.length && (
+                    <p role="status" className="text-text-secondary p-8 text-center">
+                      {localize('com_access_no_results')}
+                    </p>
+                  )}
+                </div>
+                {users.data && <Pages {...users.data} setOffset={setOffset} />}
+              </>
+            )}
+          </div>
+        </TabsContent>
+        <TabsContent value="roles">
+          <Roles
+            roles={roles.data ?? []}
+            loading={roles.isLoading}
+            error={roles.isError}
+            retry={() => void roles.refetch()}
+            notify={() => setNotice(true)}
+          />
+        </TabsContent>
+        <TabsContent value="groups">
+          <Groups notify={() => setNotice(true)} />
+        </TabsContent>
+      </Tabs>
     </section>
   );
 }

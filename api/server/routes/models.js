@@ -1,6 +1,10 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const { createAiManagementStorage } = require('@librechat/data-schemas');
 const {
   createPlaygroundHandler,
+  createDatasetRouter,
+  createSavedTestRouter,
   playgroundLimiters,
   generateCheckAccess,
 } = require('@librechat/api');
@@ -36,6 +40,18 @@ const testDeps = {
   checkBalance: process.env.CHECK_BALANCE,
 };
 
+const managementStorage = createAiManagementStorage(mongoose);
+router.use(
+  '/datasets',
+  ...testAccess,
+  generateCheckAccess({
+    permissionType: PermissionTypes.FILE_SEARCH,
+    permissions: [Permissions.USE],
+    getRoleByName,
+  }),
+  createDatasetRouter(managementStorage),
+);
+router.use('/tests', ...testAccess, createSavedTestRouter(managementStorage));
 router.get('/', requireJwtAuth, modelController);
 router.post('/test', ...testAccess, createPlaygroundHandler(testDeps));
 router.post(

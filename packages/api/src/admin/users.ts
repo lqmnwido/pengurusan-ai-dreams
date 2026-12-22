@@ -17,6 +17,7 @@ import type { UserErasureDeps } from '~/user/erasure';
 import type { ServerRequest } from '~/types/http';
 import { eraseUserData, createUserDeletionAttempt } from '~/user/erasure';
 import { stopUserGenerations } from '~/user/generations';
+import { getSafeErrorMetadata } from '~/utils/errors';
 import { invalidatingConfigStore } from './cascade';
 import { parsePagination } from './pagination';
 
@@ -166,9 +167,21 @@ export function createAdminUsersHandlers(deps: AdminUsersDeps): {
   async function listUsersHandler(req: ServerRequest, res: Response) {
     try {
       const { limit, offset } = parsePagination(req.query);
+      const rawSearch = req.query.search;
+      if (
+        rawSearch !== undefined &&
+        (typeof rawSearch !== 'string' ||
+          rawSearch.trim().length > MAX_SEARCH_LENGTH ||
+          rawSearch.trim().length === 1)
+      ) {
+        return res.status(400).json({ code: 'USER_SEARCH_INVALID' });
+      }
+      const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
+      const filter = search ? buildUserSearchFilter(search, { legacyPrefix: true }) : {};
+      if (!filter) return res.status(200).json({ users: [], total: 0, limit, offset });
       const [users, total] = await Promise.all([
-        findUsers({}, USER_LIST_FIELDS, { limit, offset, sort: { createdAt: -1 } }),
-        countUsers(),
+        findUsers(filter, USER_LIST_FIELDS, { limit, offset, sort: { createdAt: -1 } }),
+        search ? countUsers(filter) : countUsers(),
       ]);
 
       const mapped: AdminUserListItem[] = users.map((u) => ({
@@ -185,7 +198,7 @@ export function createAdminUsersHandlers(deps: AdminUsersDeps): {
 
       return res.status(200).json({ users: mapped, total, limit, offset });
     } catch (error) {
-      logger.error('[adminUsers] listUsers error:', error);
+      logger.error('[adminUsers] listUsers error:', getSafeErrorMetadata(error));
       return res.status(500).json({ error: 'Failed to list users' });
     }
   }

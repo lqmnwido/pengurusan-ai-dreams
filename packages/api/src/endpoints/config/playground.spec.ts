@@ -63,6 +63,7 @@ it('sends one standalone prompt to the configured provider without a chat or dat
   });
   expect(res.json).toHaveBeenCalledWith({
     output: 'private output',
+    configuration: { endpoint: 'ollama', model: 'demo', parameters: {} },
     tokens: 12,
     elapsedMs: expect.any(Number),
   });

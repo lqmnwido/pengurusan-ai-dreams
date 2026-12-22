@@ -37,6 +37,7 @@ type TestAgent = {
   tenantId?: string | null;
   provider: string;
   model: string;
+  name?: string | null;
   instructions?: string | null;
   instructionsPrompt?: AgentInstructionsPrompt | null;
   additional_instructions?: string | null;
@@ -180,6 +181,12 @@ export function createPlaygroundHandler({
       if (!output?.trim()) return res.sendStatus(502);
       return res.json({
         output,
+        configuration: {
+          endpoint,
+          model,
+          parameters: params,
+          ...(agent ? { agentId: agent.id, ...(agent.name ? { agentName: agent.name } : {}) } : {}),
+        },
         elapsedMs: Math.round(performance.now() - start),
         tokens: result.usage?.total_tokens,
       });

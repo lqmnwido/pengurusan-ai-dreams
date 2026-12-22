@@ -186,3 +186,5 @@ export * from './channels/cleanup';
 export * from './channels/summary';
 
 export { createApiServiceHandlers } from './services/http';
+
+export { createDatasetRouter, createSavedTestRouter } from './files/management';

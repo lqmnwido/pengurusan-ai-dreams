@@ -158,6 +158,13 @@ for (const mode of ['proxy', 'direct'] as const) {
           credential: true,
         },
         {
+          path: '/api/models/tests',
+          method: 'POST',
+          requestBody: JSON.stringify({ prompt: secret, output: secret }),
+          responseBody: JSON.stringify({ prompt: secret, output: secret }),
+          credential: true,
+        },
+        {
           path: '/api/agents/chat',
           method: 'POST',
           requestBody: JSON.stringify({ text: 'normal-chat-request' }),

@@ -195,6 +195,7 @@ scripts/activity-labels/results/
 /e2e/lighthouse/.test-results/
 /e2e/rum/.test-results/
 /e2e/console/.test-results/
+/e2e/management/.test-results/
 # Chrome user-data directories a Lighthouse run leaves in the repository root when the browser
 # is handed a Windows profile path from WSL: the whole path arrives as one directory name.
 /*lighthouse.[0-9]*/

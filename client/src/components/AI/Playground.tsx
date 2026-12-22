@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { v4 } from 'uuid';
 import copy from 'copy-to-clipboard';
 import { isAxiosError } from 'axios';
 import { Link } from 'react-router-dom';
@@ -16,6 +17,7 @@ import {
   Clock3,
   FileText,
 } from 'lucide-react';
+import { SaveResult } from './Results';
 import { useLocalize } from '~/hooks';
 
 function Generating() {
@@ -102,7 +104,7 @@ export function TestPanel(target: Target) {
         const result = isAgent
           ? await dataService.testAgent(target.agentId, prompt, controller.signal)
           : await dataService.testModel({ ...target, prompt }, controller.signal);
-        return controller.signal.aborted ? null : result;
+        return controller.signal.aborted ? null : { ...result, inputPrompt: prompt, localId: v4() };
       } catch (error) {
         if (controller.signal.aborted) return null;
         // Axios errors retain the request body. Keep only a safe status in mutation state.
@@ -226,6 +228,9 @@ export function TestPanel(target: Target) {
           )}
         </section>
       </div>
+      {test.data && (
+        <SaveResult key={test.data.localId} result={test.data} prompt={test.data.inputPrompt} />
+      )}
     </>
   );
 }

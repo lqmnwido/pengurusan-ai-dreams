@@ -8,6 +8,8 @@ const source = z.object({
 
 export const knowledgeBaseSchema = z.object({
   enabled: z.boolean().default(false),
+  datasetPageSize: z.number().int().min(1).max(100).default(20),
+  maxDatasetFiles: z.number().int().min(1).max(10000).default(1000),
   importTimeoutMs: z.number().int().positive().default(30_000),
   maxImportBytes: z
     .number()

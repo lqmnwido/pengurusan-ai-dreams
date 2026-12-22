@@ -215,3 +215,10 @@ export { migrateMCPReservationIndex } from './migrations/mcpReservations';
 
 export { createApiServiceMethods } from './methods/service';
 export type { ApiServiceMethods, ServiceScope } from './methods/service';
+
+export { createAiManagementStorage } from './methods/management';
+export type {
+  AiManagementStorage,
+  ManagementScope,
+  DatasetWriteResult,
+} from './methods/management';

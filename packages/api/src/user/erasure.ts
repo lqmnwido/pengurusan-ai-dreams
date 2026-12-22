@@ -54,6 +54,7 @@ type ErasureMethods = Pick<
 >;
 
 export interface UserErasureDeps extends ErasureMethods {
+  eraseAiManagement?: (scope: { ownerId: string; tenantId?: string }) => Promise<void>;
   openCheckpointDeletion: (
     userId: string,
     tenantId: string | undefined,
@@ -344,6 +345,7 @@ export async function eraseUserData(
   await checkpointDeletion.cleanup();
   await checkpointDeletion.acknowledge();
 
+  await deps.eraseAiManagement?.({ ownerId: userId, tenantId });
   await deps.deleteUserChatProjects(userId);
   await deps.deleteMessages({ user: userId });
   await deps.deleteAllAgentQueuedTurnsForUser({ user: userObjectId });

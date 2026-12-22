@@ -1244,3 +1244,13 @@ realPostgres('attempt-scoped PostgreSQL account erasure', () => {
     }
   });
 });
+
+it('includes private AI management data in account erasure and propagates cleanup failure', async () => {
+  const { deps } = createDeps();
+  const eraseAiManagement = jest.fn().mockRejectedValue(new Error('management store unavailable'));
+  const ownerId = new mongoose.Types.ObjectId().toString();
+  await expect(
+    eraseUserData({ userId: ownerId, tenantId: 'tenant-a' }, { ...deps, eraseAiManagement }),
+  ).rejects.toThrow('management store unavailable');
+  expect(eraseAiManagement).toHaveBeenCalledWith({ ownerId, tenantId: 'tenant-a' });
+});
