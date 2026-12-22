@@ -214,7 +214,7 @@ export function createOpenIdPasswordLogin({
       }
       const code = providerError?.error ?? providerError?.code;
       const invalidResponse = code === 'OAUTH_INVALID_RESPONSE' ? providerError?.cause : undefined;
-      let responseIssue: string | undefined;
+      let responseIssue: PasswordLoginDiagnostic['responseIssue'];
       if (invalidResponse?.claims) {
         responseIssue =
           invalidResponse.claims.auth_time === 0 ? 'zero_auth_time' : 'invalid_id_token_claims';
