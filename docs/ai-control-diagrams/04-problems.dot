@@ -1,0 +1,23 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"in" [label="User operation / repeated click", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"auth" [label="Authorized source and service?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"deny" [label="Denied safe response\nNo source/model access", fillcolor="#ffeae3", color="#a95835", shape=box];
+"idem" [label="App + service + operation\nidempotency", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"run" [label="Pinned release execution", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"validate" [label="Output schema + evidence valid?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"review" [label="Human review / correction", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"partial" [label="Partial / insufficient evidence /\nfailed\nRetry only eligible stage", fillcolor="#ffeae3", color="#a95835", shape=box];
+"record" [label="Official persistence through module\nAPI", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"in" -> "auth" [label="", style=solid];
+"auth" -> "deny" [label="no", style=solid];
+"auth" -> "idem" [label="yes", style=solid];
+"idem" -> "run" [label="new or recovered job", style=solid];
+"run" -> "validate" [label="", style=solid];
+"validate" -> "partial" [label="no", style=solid];
+"validate" -> "review" [label="yes", style=solid];
+"review" -> "record" [label="accepted revision", style=solid];
+"review" -> "partial" [label="reject / missing evidence", style=solid];
+}

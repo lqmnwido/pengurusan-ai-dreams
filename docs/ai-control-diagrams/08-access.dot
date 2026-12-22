@@ -1,0 +1,24 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"register" [label="Register application + owner +\nenvironment", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"grant" [label="Approve service + data-class grants", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"issue" [label="Issue API key once / IdP client\nreference", fillcolor="#e6f1ff", color="#356593", shape=box];
+"backend" [label="Consumer backend holds credential", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"verify" [label="Verify credential expiry / audience\nResolve authenticated app identity", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"intersect" [label="Intersect app grant + actor rights\n+ item ACL + service policy", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"invoke" [label="Pin release → enforce quota →\ndispatch", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"deny" [label="Denied / expired / revoked\nSafe error + audit event", fillcolor="#ffeae3", color="#a95835", shape=box];
+"rotate" [label="Rotate / revoke / suspend\nCache invalidation and in-flight\npolicy", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"register" -> "grant" [label="", style=solid];
+"grant" -> "issue" [label="approved", style=solid];
+"issue" -> "backend" [label="", style=solid];
+"backend" -> "verify" [label="TLS request", style=solid];
+"verify" -> "intersect" [label="valid", style=solid];
+"verify" -> "deny" [label="invalid", style=solid];
+"intersect" -> "invoke" [label="authorized", style=solid];
+"intersect" -> "deny" [label="denied", style=solid];
+"issue" -> "rotate" [label="lifecycle", style=solid];
+"rotate" -> "verify" [label="updated authority", style=dashed];
+}

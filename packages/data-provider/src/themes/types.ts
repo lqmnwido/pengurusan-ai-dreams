@@ -143,6 +143,11 @@ export interface IThemeRGB {
   'rgb-surface-composer'?: string;
   'rgb-surface-search'?: string;
   'rgb-surface-sidebar'?: string;
+  'rgb-sidebar-text-primary'?: string;
+  'rgb-sidebar-text-secondary'?: string;
+  'rgb-sidebar-text-muted'?: string;
+  'rgb-sidebar-text-secondary-alt'?: string;
+  'rgb-sidebar-text-tertiary'?: string;
   /** Disabled fill, ink and edge. Painted only under the `fill` disabled style. */
   'rgb-surface-disabled'?: string;
   'rgb-text-disabled'?: string;
@@ -382,6 +387,11 @@ export interface IThemeVariables {
   '--surface-composer': string;
   '--surface-search': string;
   '--surface-sidebar': string;
+  '--sidebar-text-primary': string;
+  '--sidebar-text-secondary': string;
+  '--sidebar-text-muted': string;
+  '--sidebar-text-secondary-alt': string;
+  '--sidebar-text-tertiary': string;
   '--surface-disabled': string;
   '--text-disabled': string;
   '--border-disabled': string;
@@ -560,6 +570,11 @@ export interface IThemeColors {
   'surface-composer'?: string;
   'surface-search'?: string;
   'surface-sidebar'?: string;
+  'sidebar-text-primary'?: string;
+  'sidebar-text-secondary'?: string;
+  'sidebar-text-muted'?: string;
+  'sidebar-text-secondary-alt'?: string;
+  'sidebar-text-tertiary'?: string;
   'surface-disabled'?: string;
   'text-disabled'?: string;
   'border-disabled'?: string;

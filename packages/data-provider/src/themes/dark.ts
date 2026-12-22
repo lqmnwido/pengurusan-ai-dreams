@@ -108,6 +108,11 @@ export const darkTheme: IThemeRGB = {
   'rgb-surface-composer': '47 47 47', // matching surface-chat
   'rgb-surface-search': '33 33 33', // matching surface-secondary
   'rgb-surface-sidebar': '23 23 23', // matching surface-primary-alt
+  'rgb-sidebar-text-primary': '236 236 236',
+  'rgb-sidebar-text-secondary': '205 205 205',
+  'rgb-sidebar-text-muted': '179 182 189',
+  'rgb-sidebar-text-secondary-alt': '153 150 150',
+  'rgb-sidebar-text-tertiary': '153 150 150',
   'rgb-surface-disabled': '47 47 47', // #2f2f2f (gray-700)
   'rgb-text-disabled': '153 150 150', // #999696 (gray-400)
   'rgb-border-disabled': '57 57 57', // #393939 (gray-650)

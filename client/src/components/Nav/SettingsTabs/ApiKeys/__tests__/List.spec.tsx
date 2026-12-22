@@ -66,6 +66,11 @@ describe('List', () => {
     expect(onCreate).toHaveBeenCalled();
   });
 
+  it('hides the create action when the caller cannot issue credentials', () => {
+    const { queryByRole } = renderList({ canCreate: false });
+    expect(queryByRole('button', { name: 'Create API Key' })).not.toBeInTheDocument();
+  });
+
   it('renders a semantic list of keys', () => {
     mockQuery.mockReturnValue({
       data: {

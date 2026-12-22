@@ -6,6 +6,7 @@ const {
   getSafeErrorMetadata,
   getApprovalTtlMs,
   handleFileListRequest,
+  createKnowledgeHandlers,
   refreshS3FileUrls,
   handleFilesUsageRequest,
   buildDeleteFilesResponse,
@@ -28,6 +29,7 @@ const {
 const {
   isUUID,
   FileSources,
+  AgentCapabilities,
   ResourceType,
   EModelEndpoint,
   EToolResources,
@@ -53,6 +55,7 @@ const { getStrategyFunctions } = require('~/server/services/Files/strategies');
 const { getOpenAIClient } = require('~/server/controllers/assistants/helpers');
 const { hasCapability } = require('~/server/middleware/roles/capabilities');
 const { getRoleByName } = require('~/models');
+const { checkCapability } = require('~/server/services/Config');
 const { checkPermission } = require('~/server/services/PermissionService');
 const { cleanFileName, getContentDisposition } = require('~/server/utils/files');
 const { Readable } = require('stream');
@@ -955,6 +958,20 @@ const handleFileUpload = async (req, res) => {
   }
 };
 
+const knowledge = createKnowledgeHandlers({
+  configured: () => !!process.env.RAG_API_URL,
+  canUseFileSearch: async (req) =>
+    (await checkCapability(req, AgentCapabilities.file_search)) &&
+    checkToolResourceUploadPermission({
+      req,
+      toolResource: EToolResources.file_search,
+      getRoleByName,
+    }),
+  getSecret: (key) => process.env[key],
+  logError: (metadata) => logger.warn('[knowledge] Document import failed', metadata),
+});
+router.get('/knowledge/sources', knowledge.list);
+router.post('/knowledge/import', knowledge.stage, handleFileUpload);
 router.post('/', handleFileUpload);
 
 module.exports = router;

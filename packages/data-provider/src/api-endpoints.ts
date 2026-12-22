@@ -21,6 +21,9 @@ if (BASE_URL && BASE_URL.endsWith('/')) {
 }
 
 export const apiBaseUrl = () => BASE_URL;
+export const modelSettings = () => `${BASE_URL}/api/admin/config/resolved/role/__base__`;
+export const modelSettingsChanges = () => `${BASE_URL}/api/admin/config/role/__base__/changes`;
+export const modelSettingsCapabilities = () => `${BASE_URL}/api/admin/grants/effective`;
 export const responseReview = (responseId: string): string =>
   `${BASE_URL}/api/agents/responses/${encodeURIComponent(responseId)}/review`;
 export const responseCancel = (responseId: string): string =>
@@ -443,6 +446,8 @@ export const mcpServer = (serverName: string) => `${BASE_URL}/api/mcp/servers/${
 export const revertAgentVersion = (agent_id: string) => `${agents({ path: `${agent_id}/revert` })}`;
 
 export const files = () => `${BASE_URL}/api/files`;
+export const knowledgeSources = () => `${files()}/knowledge/sources`;
+export const knowledgeImport = () => `${files()}/knowledge/import`;
 export const fileUpload = () => `${BASE_URL}/api/files`;
 export const fileDelete = () => `${BASE_URL}/api/files`;
 export const fileDownload = (userId: string, fileId: string) =>
@@ -728,3 +733,29 @@ export const graphToken = (scopes: string) =>
   `${BASE_URL}/api/auth/graph-token?scopes=${encodeURIComponent(scopes)}`;
 
 export const resetToolApprovalGrants = (): string => `${BASE_URL}/api/agents/tools/approvals/reset`;
+
+export const adminActivity = (page: number, userId?: string, conversationId?: string): string =>
+  `${BASE_URL}/api/admin/activity/users${userId == null ? '' : `/${encodeURIComponent(userId)}`}${
+    conversationId == null ? '' : `/conversations/${encodeURIComponent(conversationId)}`
+  }?page=${page}`;
+
+export const modelMetadata = () => `${BASE_URL}/api/admin/config/models/detect`;
+
+export const modelInstall = () => `${BASE_URL}/api/admin/config/models/install`;
+
+export const apiServices = () => `${BASE_URL}/api/agent-services`;
+export const apiService = (id: string) => `${apiServices()}/${encodeURIComponent(id)}`;
+
+export const activityDashboard = (page: number, from: string, to: string) =>
+  `${adminActivity(page)}&${new URLSearchParams({ from, to })}`;
+
+export const playground = () => `${BASE_URL}/api/models/test`;
+
+export const agentPlayground = (id: string) => `${playground()}/agents/${encodeURIComponent(id)}`;
+
+export const adminAiUsers = (offset: number) =>
+  `${BASE_URL}/api/admin/users?limit=20&offset=${encodeURIComponent(String(offset))}`;
+export const adminAiRoles = (offset: number) =>
+  `${BASE_URL}/api/admin/roles?limit=100&offset=${encodeURIComponent(String(offset))}`;
+export const adminAiRoleMembers = (role: string, userId?: string) =>
+  `${BASE_URL}/api/admin/roles/${encodeURIComponent(role)}/members${userId ? `/${encodeURIComponent(userId)}` : ''}`;

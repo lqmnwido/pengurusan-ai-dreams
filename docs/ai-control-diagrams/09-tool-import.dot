@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"owner" [label="Integration owner\nSelect trusted capability", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"kind" [label="What is the integration?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"mcp" [label="Existing MCP server\nRegister URL/transport + auth", fillcolor="#e6f1ff", color="#356593", shape=box];
+"list" [label="initialize → tools/list\nNames + descriptions + input\nschemas", fillcolor="#e6f1ff", color="#356593", shape=box];
+"rest" [label="Existing REST API\nPaste/import reviewed OpenAPI spec", fillcolor="#e6f1ff", color="#356593", shape=box];
+"parse" [label="Validate servers / operations /\nschemas\nStable operationId → callable\naction", fillcolor="#e6f1ff", color="#356593", shape=box];
+"code" [label="Internal code / binary / model\nworker\nBuild reviewed typed API or MCP\nwrapper", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"deploy" [label="Deploy trusted wrapper\nPinned build; bounded resources", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"review" [label="Proposed import review queue\nOwner, data class, side effects,\nschema hash", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"test" [label="Select operations; test auth,\narguments, denial and output", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"publish" [label="Approve immutable tool version\nBind allowlist to service release", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"call" [label="Execution gate\nAuthorize → invoke → validate →\naudit", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"owner" -> "kind" [label="", style=solid];
+"kind" -> "mcp" [label="MCP", style=solid];
+"mcp" -> "list" [label="connect/discover", style=solid];
+"kind" -> "rest" [label="HTTP/OpenAPI", style=solid];
+"rest" -> "parse" [label="parse", style=solid];
+"kind" -> "code" [label="custom code", style=solid];
+"code" -> "deploy" [label="reviewed build", style=solid];
+"deploy" -> "mcp" [label="MCP wrapper", style=solid];
+"deploy" -> "rest" [label="REST wrapper", style=solid];
+"list" -> "review" [label="", style=solid];
+"parse" -> "review" [label="", style=solid];
+"review" -> "test" [label="", style=solid];
+"test" -> "publish" [label="passes + approved", style=solid];
+"publish" -> "call" [label="only bound operations", style=solid];
+}

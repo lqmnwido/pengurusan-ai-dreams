@@ -65,6 +65,7 @@ export * from './db/migration';
 export * from './html';
 /* OAuth */
 export * from './oauth';
+export * from './auth/pentadbiran';
 export * from './mcp/oauth/OAuthReconnectionManager';
 export * from './mcp/oauth/OAuthReconnectionTracker';
 /* Crypto */
@@ -183,3 +184,5 @@ export * from './channels/artifacts';
 export * from './channels/artifactStorage';
 export * from './channels/cleanup';
 export * from './channels/summary';
+
+export { createApiServiceHandlers } from './services/http';

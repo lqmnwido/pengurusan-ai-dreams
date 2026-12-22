@@ -28,6 +28,7 @@ import { createAdminAuditEmitter, diffRolePermissions, configTarget } from './au
 import { cascadeStep, runCascade, invalidatingConfigStore } from './cascade';
 import { getSafeErrorMetadata } from '~/utils/errors';
 import { getActivePartition } from './partition';
+import { isConfiguredAdmin } from '~/auth/admin';
 import { parsePagination } from './pagination';
 
 const systemRoleValues = new Set<string>(Object.values(SystemRoles));
@@ -131,6 +132,7 @@ export type RoleListItem = { _id: Types.ObjectId | string; name: string; descrip
  * partition, and a member added or removed by id must be a user of it too.
  */
 export interface AdminRolesDeps {
+  configuredAdminEmail?: string;
   /** The roles of the caller's tenant partition (`listRoles`). */
   listRoles: (options?: { limit?: number; offset?: number }) => Promise<RoleListItem[]>;
   countRoles: () => Promise<number>;
@@ -1180,6 +1182,9 @@ export function createAdminRolesHandlers(deps: AdminRolesDeps): {
       if (!user || !isPartitionUser(user)) {
         return res.status(404).json({ error: 'User not found' });
       }
+      if (name !== SystemRoles.ADMIN && isConfiguredAdmin(user, deps.configuredAdminEmail)) {
+        return res.status(403).json({ code: 'ADMIN_AI_PROTECTED' });
+      }
 
       if (user.role === name) {
         return res.status(200).json({ success: true });
@@ -1266,6 +1271,9 @@ export function createAdminRolesHandlers(deps: AdminRolesDeps): {
       const user = await findUser({ _id: userId });
       if (!user || !isPartitionUser(user)) {
         return res.status(404).json({ error: 'User not found' });
+      }
+      if (isConfiguredAdmin(user, deps.configuredAdminEmail)) {
+        return res.status(403).json({ code: 'ADMIN_AI_PROTECTED' });
       }
 
       if (user.role !== name) {

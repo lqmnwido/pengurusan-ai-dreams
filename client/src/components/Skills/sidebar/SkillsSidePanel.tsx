@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useRecoilValue } from 'recoil';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import type { TSkillListResponse } from 'librechat-data-provider';
 import { PanelContent, ListLoading } from '~/components/ui';
 import SkillListSkeleton from '../lists/SkillListSkeleton';
@@ -25,6 +25,7 @@ interface SkillsSidePanelProps {
 
 export default function SkillsSidePanel({ className }: SkillsSidePanelProps) {
   const { skillId: activeSkillId } = useParams();
+  const location = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
   const [sectionOpen, setSectionOpen] = useState(true);
   const debouncedSearch = useDebounce(searchTerm, 250);
@@ -47,7 +48,11 @@ export default function SkillsSidePanel({ className }: SkillsSidePanelProps) {
     nextCursor,
     isFetchingNext: listQuery.isFetchingNextPage,
     fetchNextPage: listQuery.fetchNextPage,
-    enabled: sidebarExpanded && sectionOpen,
+    enabled:
+      (location.pathname === '/control/skills' ||
+        location.pathname === '/ai/configuration/skills' ||
+        sidebarExpanded) &&
+      sectionOpen,
   });
 
   return (

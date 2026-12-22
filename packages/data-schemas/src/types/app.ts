@@ -5,6 +5,7 @@ import type {
   TFileConfig,
   TAzureConfig,
   TCustomConfig,
+  KnowledgeBaseConfig,
   TCredentialsConfig,
   TChatProjectsConfig,
   TMemoryConfig,
@@ -98,6 +99,7 @@ export interface AppConfig {
   fileStrategies?: TCustomConfig['fileStrategies'];
   /** Maximum rows an explicitly limited GET /files request may return */
   fileListLimit?: TCustomConfig['fileListLimit'];
+  knowledgeBase?: KnowledgeBaseConfig;
   /** CloudFront CDN configuration */
   cloudfront?: CloudFrontConfig;
   /** Chat Projects limits resolved from the deployment configuration */

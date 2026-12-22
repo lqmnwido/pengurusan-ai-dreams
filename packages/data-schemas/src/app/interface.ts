@@ -86,6 +86,7 @@ export async function loadDefaultInterface({
     codeHighlightThrottleMs:
       interfaceConfig?.codeHighlightThrottleMs ?? defaults.codeHighlightThrottleMs,
     agentSelectorLimit: interfaceConfig?.agentSelectorLimit ?? defaults.agentSelectorLimit,
+    apiServices: interfaceConfig?.apiServices ?? defaults.apiServices,
     parameters: interfaceConfig?.parameters ?? (hasModelSpecs ? false : defaults.parameters),
     presets: interfaceConfig?.presets ?? (hasModelSpecs ? false : defaults.presets),
     privacyPolicy: interfaceConfig?.privacyPolicy ?? defaults.privacyPolicy,

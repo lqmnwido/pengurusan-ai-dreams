@@ -89,6 +89,7 @@ function SocialLoginRender({
         enabled={startupConfig.openidLoginEnabled}
         serverDomain={startupConfig.serverDomain}
         oauthPath="openid"
+        logoOnly={startupConfig.openidLogoOnly ? startupConfig.openidImageUrl : undefined}
         Icon={() =>
           startupConfig.openidImageUrl ? (
             <img src={startupConfig.openidImageUrl} alt="OpenID Logo" className="h-5 w-5" />
@@ -141,6 +142,19 @@ function SocialLoginRender({
       )}
       <div className="mt-2">
         <PasskeySignIn enabled={passkeyEnabled} />
+        {socialEnabled &&
+          startupConfig.openidKeycloakLoginEnabled &&
+          !startupConfig.openidPasswordLoginEnabled &&
+          startupConfig.socialLogins?.includes('openid') && (
+            <SocialButton
+              enabled={startupConfig.openidKeycloakLoginEnabled}
+              serverDomain={startupConfig.serverDomain}
+              oauthPath="openid/keycloak"
+              Icon={OpenIDIcon}
+              label={localize('com_auth_keycloak_login')}
+              id="keycloak"
+            />
+          )}
         {socialEnabled &&
           startupConfig.socialLogins?.map((provider) => providerComponents[provider] || null)}
       </div>

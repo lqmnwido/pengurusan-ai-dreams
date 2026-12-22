@@ -1,0 +1,758 @@
+{
+  "sections": 14,
+  "menu_diagrams": 10,
+  "requirement_diagrams": 90,
+  "total_diagrams": 125,
+  "diagrams": [
+    {
+      "id": "01-direction",
+      "title": "Control, execution and business ownership",
+      "svg": "ai-control-diagrams/01-direction.svg",
+      "source": "ai-control-diagrams/01-direction.dot"
+    },
+    {
+      "id": "menu-overview",
+      "title": "Overview operator workflow",
+      "svg": "ai-control-diagrams/menu-overview.svg",
+      "source": "ai-control-diagrams/menu-overview.dot"
+    },
+    {
+      "id": "menu-services",
+      "title": "AI Services operator workflow",
+      "svg": "ai-control-diagrams/menu-services.svg",
+      "source": "ai-control-diagrams/menu-services.dot"
+    },
+    {
+      "id": "menu-applications",
+      "title": "Applications & Access operator workflow",
+      "svg": "ai-control-diagrams/menu-applications.svg",
+      "source": "ai-control-diagrams/menu-applications.dot"
+    },
+    {
+      "id": "menu-models",
+      "title": "Models & Providers operator workflow",
+      "svg": "ai-control-diagrams/menu-models.svg",
+      "source": "ai-control-diagrams/menu-models.dot"
+    },
+    {
+      "id": "menu-knowledge",
+      "title": "Knowledge & Datasets operator workflow",
+      "svg": "ai-control-diagrams/menu-knowledge.svg",
+      "source": "ai-control-diagrams/menu-knowledge.dot"
+    },
+    {
+      "id": "menu-tools",
+      "title": "MCP & Integrations operator workflow",
+      "svg": "ai-control-diagrams/menu-tools.svg",
+      "source": "ai-control-diagrams/menu-tools.dot"
+    },
+    {
+      "id": "menu-prompts",
+      "title": "Prompts & Policies operator workflow",
+      "svg": "ai-control-diagrams/menu-prompts.svg",
+      "source": "ai-control-diagrams/menu-prompts.dot"
+    },
+    {
+      "id": "menu-testing",
+      "title": "Testing & Releases operator workflow",
+      "svg": "ai-control-diagrams/menu-testing.svg",
+      "source": "ai-control-diagrams/menu-testing.dot"
+    },
+    {
+      "id": "menu-operations",
+      "title": "Operations & Audit operator workflow",
+      "svg": "ai-control-diagrams/menu-operations.svg",
+      "source": "ai-control-diagrams/menu-operations.dot"
+    },
+    {
+      "id": "menu-administration",
+      "title": "Administration operator workflow",
+      "svg": "ai-control-diagrams/menu-administration.svg",
+      "source": "ai-control-diagrams/menu-administration.dot"
+    },
+    {
+      "id": "03-screens",
+      "title": "Model detail screen and activation states",
+      "svg": "ai-control-diagrams/03-screens.svg",
+      "source": "ai-control-diagrams/03-screens.dot"
+    },
+    {
+      "id": "04-problems",
+      "title": "Failure containment and business acceptance",
+      "svg": "ai-control-diagrams/04-problems.svg",
+      "source": "ai-control-diagrams/04-problems.dot"
+    },
+    {
+      "id": "05-usecases",
+      "title": "Module use-case families and shared AI services",
+      "svg": "ai-control-diagrams/05-usecases.svg",
+      "source": "ai-control-diagrams/05-usecases.dot"
+    },
+    {
+      "id": "06-topology",
+      "title": "How LibreChat controls a heterogeneous model platform",
+      "svg": "ai-control-diagrams/06-topology.svg",
+      "source": "ai-control-diagrams/06-topology.dot"
+    },
+    {
+      "id": "model-onboarding",
+      "title": "Register, deploy and activate one exact model",
+      "svg": "ai-control-diagrams/model-onboarding.svg",
+      "source": "ai-control-diagrams/model-onboarding.dot"
+    },
+    {
+      "id": "model-runtime-control",
+      "title": "Suspend, drain and stop without breaking pinned jobs",
+      "svg": "ai-control-diagrams/model-runtime-control.svg",
+      "source": "ai-control-diagrams/model-runtime-control.dot"
+    },
+    {
+      "id": "pipeline-search",
+      "title": "Grounded search / FAQ / RAG",
+      "svg": "ai-control-diagrams/pipeline-search.svg",
+      "source": "ai-control-diagrams/pipeline-search.dot"
+    },
+    {
+      "id": "pipeline-vision",
+      "title": "Image description",
+      "svg": "ai-control-diagrams/pipeline-vision.svg",
+      "source": "ai-control-diagrams/pipeline-vision.dot"
+    },
+    {
+      "id": "pipeline-documents",
+      "title": "Printed / handwritten documents",
+      "svg": "ai-control-diagrams/pipeline-documents.svg",
+      "source": "ai-control-diagrams/pipeline-documents.dot"
+    },
+    {
+      "id": "pipeline-audio",
+      "title": "Long recording documentation",
+      "svg": "ai-control-diagrams/pipeline-audio.svg",
+      "source": "ai-control-diagrams/pipeline-audio.dot"
+    },
+    {
+      "id": "pipeline-drafting",
+      "title": "Structured drafting / translation",
+      "svg": "ai-control-diagrams/pipeline-drafting.svg",
+      "source": "ai-control-diagrams/pipeline-drafting.dot"
+    },
+    {
+      "id": "pipeline-anomaly",
+      "title": "Candidate anomaly / forecast",
+      "svg": "ai-control-diagrams/pipeline-anomaly.svg",
+      "source": "ai-control-diagrams/pipeline-anomaly.dot"
+    },
+    {
+      "id": "job-states",
+      "title": "Durable job state machine and review state",
+      "svg": "ai-control-diagrams/job-states.svg",
+      "source": "ai-control-diagrams/job-states.dot"
+    },
+    {
+      "id": "08-access",
+      "title": "Application credential and delegated authorization lifecycle",
+      "svg": "ai-control-diagrams/08-access.svg",
+      "source": "ai-control-diagrams/08-access.dot"
+    },
+    {
+      "id": "09-tool-import",
+      "title": "Three supported tool-onboarding paths",
+      "svg": "ai-control-diagrams/09-tool-import.svg",
+      "source": "ai-control-diagrams/09-tool-import.dot"
+    },
+    {
+      "id": "tool-schema-change",
+      "title": "Tool update and schema-change approval",
+      "svg": "ai-control-diagrams/tool-schema-change.svg",
+      "source": "ai-control-diagrams/tool-schema-change.dot"
+    },
+    {
+      "id": "tool-call",
+      "title": "Audited tool invocation with source authorization",
+      "svg": "ai-control-diagrams/tool-call.svg",
+      "source": "ai-control-diagrams/tool-call.dot"
+    },
+    {
+      "id": "10-audit-layers",
+      "title": "Three evidence layers joined by correlation identifiers",
+      "svg": "ai-control-diagrams/10-audit-layers.svg",
+      "source": "ai-control-diagrams/10-audit-layers.dot"
+    },
+    {
+      "id": "audit-chain",
+      "title": "Hash-chained audit entries and trusted checkpoints",
+      "svg": "ai-control-diagrams/audit-chain.svg",
+      "source": "ai-control-diagrams/audit-chain.dot"
+    },
+    {
+      "id": "audit-outbox",
+      "title": "Proposed durable mutation and audit-outbox workflow",
+      "svg": "ai-control-diagrams/audit-outbox.svg",
+      "source": "ai-control-diagrams/audit-outbox.dot"
+    },
+    {
+      "id": "efficiency",
+      "title": "Bound work and measure the whole path",
+      "svg": "ai-control-diagrams/efficiency.svg",
+      "source": "ai-control-diagrams/efficiency.dot"
+    },
+    {
+      "id": "11-delivery",
+      "title": "Implementation sequence and acceptance gates",
+      "svg": "ai-control-diagrams/11-delivery.svg",
+      "source": "ai-control-diagrams/11-delivery.dot"
+    },
+    {
+      "id": "req-AI-M03-01",
+      "title": "AI-M03-01 \u00b7 Jana draf templat KF",
+      "svg": "ai-control-diagrams/req-AI-M03-01.svg",
+      "source": "ai-control-diagrams/req-AI-M03-01.dot"
+    },
+    {
+      "id": "req-AI-M03-02",
+      "title": "AI-M03-02 \u00b7 Pemadanan metadata KF",
+      "svg": "ai-control-diagrams/req-AI-M03-02.svg",
+      "source": "ai-control-diagrams/req-AI-M03-02.dot"
+    },
+    {
+      "id": "req-AI-M03-03",
+      "title": "AI-M03-03 \u00b7 Jana draf templat JPR",
+      "svg": "ai-control-diagrams/req-AI-M03-03.svg",
+      "source": "ai-control-diagrams/req-AI-M03-03.dot"
+    },
+    {
+      "id": "req-AI-M03-04",
+      "title": "AI-M03-04 \u00b7 Pemadanan metadata JPR",
+      "svg": "ai-control-diagrams/req-AI-M03-04.svg",
+      "source": "ai-control-diagrams/req-AI-M03-04.dot"
+    },
+    {
+      "id": "req-AI-M03-05",
+      "title": "AI-M03-05 \u00b7 Jana tajuk siri",
+      "svg": "ai-control-diagrams/req-AI-M03-05.svg",
+      "source": "ai-control-diagrams/req-AI-M03-05.dot"
+    },
+    {
+      "id": "req-CAI-M03-01",
+      "title": "CAI-M03-01 \u00b7 Pengekstrakan fungsi organisasi",
+      "svg": "ai-control-diagrams/req-CAI-M03-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M03-01.dot"
+    },
+    {
+      "id": "req-CAI-M03-02",
+      "title": "CAI-M03-02 \u00b7 Semakan konsistensi klasifikasi fail",
+      "svg": "ai-control-diagrams/req-CAI-M03-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M03-02.dot"
+    },
+    {
+      "id": "req-AI-M04-01",
+      "title": "AI-M04-01 \u00b7 Cadangan maklumat portal",
+      "svg": "ai-control-diagrams/req-AI-M04-01.svg",
+      "source": "ai-control-diagrams/req-AI-M04-01.dot"
+    },
+    {
+      "id": "req-AI-M04-02",
+      "title": "AI-M04-02 \u00b7 Pemprosesan maklumat portal",
+      "svg": "ai-control-diagrams/req-AI-M04-02.svg",
+      "source": "ai-control-diagrams/req-AI-M04-02.dot"
+    },
+    {
+      "id": "req-CAI-M04-01",
+      "title": "CAI-M04-01 \u00b7 Pengelasan kandungan portal",
+      "svg": "ai-control-diagrams/req-CAI-M04-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M04-01.dot"
+    },
+    {
+      "id": "req-CAI-M04-02",
+      "title": "CAI-M04-02 \u00b7 Ringkasan kandungan portal",
+      "svg": "ai-control-diagrams/req-CAI-M04-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M04-02.dot"
+    },
+    {
+      "id": "req-CAI-M04-03",
+      "title": "CAI-M04-03 \u00b7 Pemadanan kandungan portal berkaitan",
+      "svg": "ai-control-diagrams/req-CAI-M04-03.svg",
+      "source": "ai-control-diagrams/req-CAI-M04-03.dot"
+    },
+    {
+      "id": "req-AI-M05-01",
+      "title": "AI-M05-01 \u00b7 OCR",
+      "svg": "ai-control-diagrams/req-AI-M05-01.svg",
+      "source": "ai-control-diagrams/req-AI-M05-01.dot"
+    },
+    {
+      "id": "req-AI-M05-02",
+      "title": "AI-M05-02 \u00b7 HTR",
+      "svg": "ai-control-diagrams/req-AI-M05-02.svg",
+      "source": "ai-control-diagrams/req-AI-M05-02.dot"
+    },
+    {
+      "id": "req-AI-M05-03",
+      "title": "AI-M05-03 \u00b7 Voice-to-Text",
+      "svg": "ai-control-diagrams/req-AI-M05-03.svg",
+      "source": "ai-control-diagrams/req-AI-M05-03.dot"
+    },
+    {
+      "id": "req-AI-M05-04",
+      "title": "AI-M05-04 \u00b7 Semakan hasil pemprosesan AI",
+      "svg": "ai-control-diagrams/req-AI-M05-04.svg",
+      "source": "ai-control-diagrams/req-AI-M05-04.dot"
+    },
+    {
+      "id": "req-AI-M05-05",
+      "title": "AI-M05-05 \u00b7 Bantuan AI kepada pemohon",
+      "svg": "ai-control-diagrams/req-AI-M05-05.svg",
+      "source": "ai-control-diagrams/req-AI-M05-05.dot"
+    },
+    {
+      "id": "req-AI-M05-06",
+      "title": "AI-M05-06 \u00b7 Bantuan AI kepada pelulus",
+      "svg": "ai-control-diagrams/req-AI-M05-06.svg",
+      "source": "ai-control-diagrams/req-AI-M05-06.dot"
+    },
+    {
+      "id": "req-AI-M05-07",
+      "title": "AI-M05-07 \u00b7 Bantuan AI pendeskripsian",
+      "svg": "ai-control-diagrams/req-AI-M05-07.svg",
+      "source": "ai-control-diagrams/req-AI-M05-07.dot"
+    },
+    {
+      "id": "req-AI-M05-08",
+      "title": "AI-M05-08 \u00b7 Bantuan AI penilaian pemerolehan",
+      "svg": "ai-control-diagrams/req-AI-M05-08.svg",
+      "source": "ai-control-diagrams/req-AI-M05-08.dot"
+    },
+    {
+      "id": "req-AI-M05-09",
+      "title": "AI-M05-09 \u00b7 Terjemahan sejarah pentadbiran/biodata",
+      "svg": "ai-control-diagrams/req-AI-M05-09.svg",
+      "source": "ai-control-diagrams/req-AI-M05-09.dot"
+    },
+    {
+      "id": "req-AI-M05-10",
+      "title": "AI-M05-10 \u00b7 Terjemahan tajuk bahan",
+      "svg": "ai-control-diagrams/req-AI-M05-10.svg",
+      "source": "ai-control-diagrams/req-AI-M05-10.dot"
+    },
+    {
+      "id": "req-AI-M05-11",
+      "title": "AI-M05-11 \u00b7 Terjemahan deskripsi bahan",
+      "svg": "ai-control-diagrams/req-AI-M05-11.svg",
+      "source": "ai-control-diagrams/req-AI-M05-11.dot"
+    },
+    {
+      "id": "req-CAI-M05-01",
+      "title": "CAI-M05-01 \u00b7 Transliterasi Jawi-Rumi",
+      "svg": "ai-control-diagrams/req-CAI-M05-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M05-01.dot"
+    },
+    {
+      "id": "req-CAI-M05-02",
+      "title": "CAI-M05-02 \u00b7 Analisis imej bahan arkib",
+      "svg": "ai-control-diagrams/req-CAI-M05-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M05-02.dot"
+    },
+    {
+      "id": "req-CAI-M05-03",
+      "title": "CAI-M05-03 \u00b7 Pengecaman bahasa bahan",
+      "svg": "ai-control-diagrams/req-CAI-M05-03.svg",
+      "source": "ai-control-diagrams/req-CAI-M05-03.dot"
+    },
+    {
+      "id": "req-CAI-M05-04",
+      "title": "CAI-M05-04 \u00b7 Cadangan metadata bahan",
+      "svg": "ai-control-diagrams/req-CAI-M05-04.svg",
+      "source": "ai-control-diagrams/req-CAI-M05-04.dot"
+    },
+    {
+      "id": "req-CAI-M05-05",
+      "title": "CAI-M05-05 \u00b7 Ringkasan kandungan bahan",
+      "svg": "ai-control-diagrams/req-CAI-M05-05.svg",
+      "source": "ai-control-diagrams/req-CAI-M05-05.dot"
+    },
+    {
+      "id": "req-CAI-M07-01",
+      "title": "CAI-M07-01 \u00b7 Penilaian kualiti imej pendigitan",
+      "svg": "ai-control-diagrams/req-CAI-M07-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M07-01.dot"
+    },
+    {
+      "id": "req-CAI-M07-02",
+      "title": "CAI-M07-02 \u00b7 Pengesanan anomali kondisi bahan",
+      "svg": "ai-control-diagrams/req-CAI-M07-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M07-02.dot"
+    },
+    {
+      "id": "req-CAI-M07-03",
+      "title": "CAI-M07-03 \u00b7 Cadangan penambahbaikan imej salinan",
+      "svg": "ai-control-diagrams/req-CAI-M07-03.svg",
+      "source": "ai-control-diagrams/req-CAI-M07-03.dot"
+    },
+    {
+      "id": "req-CAI-M07-04",
+      "title": "CAI-M07-04 \u00b7 Rumusan aktiviti pemeliharaan",
+      "svg": "ai-control-diagrams/req-CAI-M07-04.svg",
+      "source": "ai-control-diagrams/req-CAI-M07-04.dot"
+    },
+    {
+      "id": "req-AI-M09-01",
+      "title": "AI-M09-01 \u00b7 Carian bahan menggunakan Agen AI",
+      "svg": "ai-control-diagrams/req-AI-M09-01.svg",
+      "source": "ai-control-diagrams/req-AI-M09-01.dot"
+    },
+    {
+      "id": "req-AI-M09-02",
+      "title": "AI-M09-02 \u00b7 Peratusan padanan AI",
+      "svg": "ai-control-diagrams/req-AI-M09-02.svg",
+      "source": "ai-control-diagrams/req-AI-M09-02.dot"
+    },
+    {
+      "id": "req-AI-M09-03",
+      "title": "AI-M09-03 \u00b7 AI Untuk Anda",
+      "svg": "ai-control-diagrams/req-AI-M09-03.svg",
+      "source": "ai-control-diagrams/req-AI-M09-03.dot"
+    },
+    {
+      "id": "req-AI-M09-04",
+      "title": "AI-M09-04 \u00b7 Terjemahan butiran bahan",
+      "svg": "ai-control-diagrams/req-AI-M09-04.svg",
+      "source": "ai-control-diagrams/req-AI-M09-04.dot"
+    },
+    {
+      "id": "req-CAI-M09-01",
+      "title": "CAI-M09-01 \u00b7 Pembantu AI Penyelidikan",
+      "svg": "ai-control-diagrams/req-CAI-M09-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M09-01.dot"
+    },
+    {
+      "id": "req-CAI-M09-02",
+      "title": "CAI-M09-02 \u00b7 Cadangan Bahan Arkib Berkaitan",
+      "svg": "ai-control-diagrams/req-CAI-M09-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M09-02.dot"
+    },
+    {
+      "id": "req-AI-M10-01",
+      "title": "AI-M10-01 \u00b7 AI jana transkripsi",
+      "svg": "ai-control-diagrams/req-AI-M10-01.svg",
+      "source": "ai-control-diagrams/req-AI-M10-01.dot"
+    },
+    {
+      "id": "req-AI-M10-02",
+      "title": "AI-M10-02 \u00b7 AI jana deskripsi",
+      "svg": "ai-control-diagrams/req-AI-M10-02.svg",
+      "source": "ai-control-diagrams/req-AI-M10-02.dot"
+    },
+    {
+      "id": "req-AI-M10-03",
+      "title": "AI-M10-03 \u00b7 Diarisasi pertuturan",
+      "svg": "ai-control-diagrams/req-AI-M10-03.svg",
+      "source": "ai-control-diagrams/req-AI-M10-03.dot"
+    },
+    {
+      "id": "req-AI-M10-04",
+      "title": "AI-M10-04 \u00b7 Pemprosesan penutur",
+      "svg": "ai-control-diagrams/req-AI-M10-04.svg",
+      "source": "ai-control-diagrams/req-AI-M10-04.dot"
+    },
+    {
+      "id": "req-AI-M10-05",
+      "title": "AI-M10-05 \u00b7 Pengenalpastian topik",
+      "svg": "ai-control-diagrams/req-AI-M10-05.svg",
+      "source": "ai-control-diagrams/req-AI-M10-05.dot"
+    },
+    {
+      "id": "req-AI-M10-06",
+      "title": "AI-M10-06 \u00b7 Penjanaan ringkasan",
+      "svg": "ai-control-diagrams/req-AI-M10-06.svg",
+      "source": "ai-control-diagrams/req-AI-M10-06.dot"
+    },
+    {
+      "id": "req-AI-M10-07",
+      "title": "AI-M10-07 \u00b7 Pengenalpastian tema",
+      "svg": "ai-control-diagrams/req-AI-M10-07.svg",
+      "source": "ai-control-diagrams/req-AI-M10-07.dot"
+    },
+    {
+      "id": "req-AI-M10-08",
+      "title": "AI-M10-08 \u00b7 AI terjemah kandungan laporan tahunan",
+      "svg": "ai-control-diagrams/req-AI-M10-08.svg",
+      "source": "ai-control-diagrams/req-AI-M10-08.dot"
+    },
+    {
+      "id": "req-CAI-M10-01",
+      "title": "CAI-M10-01 \u00b7 Pengekstrakan Entiti daripada Transkripsi",
+      "svg": "ai-control-diagrams/req-CAI-M10-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M10-01.dot"
+    },
+    {
+      "id": "req-CAI-M10-02",
+      "title": "CAI-M10-02 \u00b7 Cadangan Kata Kunci dan Indeks Rakaman",
+      "svg": "ai-control-diagrams/req-CAI-M10-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M10-02.dot"
+    },
+    {
+      "id": "req-AI-M11-01",
+      "title": "AI-M11-01 \u00b7 AI jana cadangan jalinan cerita",
+      "svg": "ai-control-diagrams/req-AI-M11-01.svg",
+      "source": "ai-control-diagrams/req-AI-M11-01.dot"
+    },
+    {
+      "id": "req-CAI-M11-01",
+      "title": "CAI-M11-01 \u00b7 Cadangan Bahan Pameran",
+      "svg": "ai-control-diagrams/req-CAI-M11-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M11-01.dot"
+    },
+    {
+      "id": "req-CAI-M11-02",
+      "title": "CAI-M11-02 \u00b7 Penjanaan Draf Kapsyen Pameran",
+      "svg": "ai-control-diagrams/req-CAI-M11-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M11-02.dot"
+    },
+    {
+      "id": "req-CAI-M11-03",
+      "title": "CAI-M11-03 \u00b7 Penjanaan Naratif Audio Pameran",
+      "svg": "ai-control-diagrams/req-CAI-M11-03.svg",
+      "source": "ai-control-diagrams/req-CAI-M11-03.dot"
+    },
+    {
+      "id": "req-AI-M13-01",
+      "title": "AI-M13-01 \u00b7 Chatbot portal",
+      "svg": "ai-control-diagrams/req-AI-M13-01.svg",
+      "source": "ai-control-diagrams/req-AI-M13-01.dot"
+    },
+    {
+      "id": "req-AI-M13-02",
+      "title": "AI-M13-02 \u00b7 Pengurusan prompt chatbot",
+      "svg": "ai-control-diagrams/req-AI-M13-02.svg",
+      "source": "ai-control-diagrams/req-AI-M13-02.dot"
+    },
+    {
+      "id": "req-CAI-M13-01",
+      "title": "CAI-M13-01 \u00b7 Carian Pintar Maklumat Portal",
+      "svg": "ai-control-diagrams/req-CAI-M13-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M13-01.dot"
+    },
+    {
+      "id": "req-CAI-M13-02",
+      "title": "CAI-M13-02 \u00b7 Cadangan Kandungan Portal",
+      "svg": "ai-control-diagrams/req-CAI-M13-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M13-02.dot"
+    },
+    {
+      "id": "req-AI-M14-01",
+      "title": "AI-M14-01 \u00b7 Chatbot A.I.N.A.",
+      "svg": "ai-control-diagrams/req-AI-M14-01.svg",
+      "source": "ai-control-diagrams/req-AI-M14-01.dot"
+    },
+    {
+      "id": "req-CAI-M14-01",
+      "title": "CAI-M14-01 \u00b7 Pembantu AI Perkhidmatan Mobil",
+      "svg": "ai-control-diagrams/req-CAI-M14-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M14-01.dot"
+    },
+    {
+      "id": "req-CAI-M14-02",
+      "title": "CAI-M14-02 \u00b7 Interaksi Suara dengan Pembantu AI",
+      "svg": "ai-control-diagrams/req-CAI-M14-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M14-02.dot"
+    },
+    {
+      "id": "req-CAI-M15-01",
+      "title": "CAI-M15-01 \u00b7 Pengesanan Anomali Transaksi Pembayaran",
+      "svg": "ai-control-diagrams/req-CAI-M15-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M15-01.dot"
+    },
+    {
+      "id": "req-CAI-M15-02",
+      "title": "CAI-M15-02 \u00b7 Analisis Corak Kegagalan Pembayaran",
+      "svg": "ai-control-diagrams/req-CAI-M15-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M15-02.dot"
+    },
+    {
+      "id": "req-AI-M16-01",
+      "title": "AI-M16-01 \u00b7 Selenggara konfigurasi AI",
+      "svg": "ai-control-diagrams/req-AI-M16-01.svg",
+      "source": "ai-control-diagrams/req-AI-M16-01.dot"
+    },
+    {
+      "id": "req-AI-M16-02",
+      "title": "AI-M16-02 \u00b7 Selenggara prompt AI",
+      "svg": "ai-control-diagrams/req-AI-M16-02.svg",
+      "source": "ai-control-diagrams/req-AI-M16-02.dot"
+    },
+    {
+      "id": "req-AI-M16-03",
+      "title": "AI-M16-03 \u00b7 Selenggara dataset AI",
+      "svg": "ai-control-diagrams/req-AI-M16-03.svg",
+      "source": "ai-control-diagrams/req-AI-M16-03.dot"
+    },
+    {
+      "id": "req-AI-M16-04",
+      "title": "AI-M16-04 \u00b7 Kawalan akses AI",
+      "svg": "ai-control-diagrams/req-AI-M16-04.svg",
+      "source": "ai-control-diagrams/req-AI-M16-04.dot"
+    },
+    {
+      "id": "req-AI-M16-05",
+      "title": "AI-M16-05 \u00b7 Uji respons AI",
+      "svg": "ai-control-diagrams/req-AI-M16-05.svg",
+      "source": "ai-control-diagrams/req-AI-M16-05.dot"
+    },
+    {
+      "id": "req-CAI-M16-01",
+      "title": "CAI-M16-01 \u00b7 Pengesanan Anomali Jejak Audit",
+      "svg": "ai-control-diagrams/req-CAI-M16-01.svg",
+      "source": "ai-control-diagrams/req-CAI-M16-01.dot"
+    },
+    {
+      "id": "req-CAI-M16-02",
+      "title": "CAI-M16-02 \u00b7 Pengesanan Kemerosotan Prestasi AI",
+      "svg": "ai-control-diagrams/req-CAI-M16-02.svg",
+      "source": "ai-control-diagrams/req-CAI-M16-02.dot"
+    },
+    {
+      "id": "req-AI-GEN-01",
+      "title": "AI-GEN-01 \u00b7 Analisis Dokumen",
+      "svg": "ai-control-diagrams/req-AI-GEN-01.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-01.dot"
+    },
+    {
+      "id": "req-AI-GEN-02",
+      "title": "AI-GEN-02 \u00b7 Penjanaan Kandungan",
+      "svg": "ai-control-diagrams/req-AI-GEN-02.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-02.dot"
+    },
+    {
+      "id": "req-AI-GEN-03",
+      "title": "AI-GEN-03 \u00b7 Pemadanan Metadata",
+      "svg": "ai-control-diagrams/req-AI-GEN-03.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-03.dot"
+    },
+    {
+      "id": "req-AI-GEN-04",
+      "title": "AI-GEN-04 \u00b7 OCR \u2013 Pengecaman Teks Bercetak",
+      "svg": "ai-control-diagrams/req-AI-GEN-04.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-04.dot"
+    },
+    {
+      "id": "req-AI-GEN-05",
+      "title": "AI-GEN-05 \u00b7 HTR \u2013 Pengecaman Tulisan Tangan",
+      "svg": "ai-control-diagrams/req-AI-GEN-05.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-05.dot"
+    },
+    {
+      "id": "req-AI-GEN-06",
+      "title": "AI-GEN-06 \u00b7 Voice-to-Text",
+      "svg": "ai-control-diagrams/req-AI-GEN-06.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-06.dot"
+    },
+    {
+      "id": "req-AI-GEN-07",
+      "title": "AI-GEN-07 \u00b7 Terjemahan Bahasa",
+      "svg": "ai-control-diagrams/req-AI-GEN-07.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-07.dot"
+    },
+    {
+      "id": "req-AI-GEN-08",
+      "title": "AI-GEN-08 \u00b7 Chatbot dan Pembantu AI",
+      "svg": "ai-control-diagrams/req-AI-GEN-08.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-08.dot"
+    },
+    {
+      "id": "req-AI-GEN-09",
+      "title": "AI-GEN-09 \u00b7 Carian Pintar dan Agen AI",
+      "svg": "ai-control-diagrams/req-AI-GEN-09.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-09.dot"
+    },
+    {
+      "id": "req-AI-GEN-10",
+      "title": "AI-GEN-10 \u00b7 Cadangan Bahan dan Kandungan",
+      "svg": "ai-control-diagrams/req-AI-GEN-10.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-10.dot"
+    },
+    {
+      "id": "req-AI-GEN-11",
+      "title": "AI-GEN-11 \u00b7 Diarisasi dan Analisis Penutur",
+      "svg": "ai-control-diagrams/req-AI-GEN-11.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-11.dot"
+    },
+    {
+      "id": "req-AI-GEN-12",
+      "title": "AI-GEN-12 \u00b7 Analisis Kandungan, Topik, Tema dan Ringkasan",
+      "svg": "ai-control-diagrams/req-AI-GEN-12.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-12.dot"
+    },
+    {
+      "id": "req-AI-GEN-13",
+      "title": "AI-GEN-13 \u00b7 Analisis Imej dan Deskripsi Visual",
+      "svg": "ai-control-diagrams/req-AI-GEN-13.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-13.dot"
+    },
+    {
+      "id": "req-AI-GEN-14",
+      "title": "AI-GEN-14 \u00b7 Pengesanan Anomali",
+      "svg": "ai-control-diagrams/req-AI-GEN-14.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-14.dot"
+    },
+    {
+      "id": "req-AI-GEN-15",
+      "title": "AI-GEN-15 \u00b7 Pengecaman Bahasa",
+      "svg": "ai-control-diagrams/req-AI-GEN-15.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-15.dot"
+    },
+    {
+      "id": "req-AI-GEN-16",
+      "title": "AI-GEN-16 \u00b7 Transliterasi Jawi-Rumi",
+      "svg": "ai-control-diagrams/req-AI-GEN-16.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-16.dot"
+    },
+    {
+      "id": "req-AI-GEN-17",
+      "title": "AI-GEN-17 \u00b7 Text-to-Speech",
+      "svg": "ai-control-diagrams/req-AI-GEN-17.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-17.dot"
+    },
+    {
+      "id": "req-AI-GEN-18",
+      "title": "AI-GEN-18 \u00b7 Penjanaan Imej",
+      "svg": "ai-control-diagrams/req-AI-GEN-18.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-18.dot"
+    },
+    {
+      "id": "req-AI-GEN-19",
+      "title": "AI-GEN-19 \u00b7 Analisis Sentimen",
+      "svg": "ai-control-diagrams/req-AI-GEN-19.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-19.dot"
+    },
+    {
+      "id": "req-AI-GEN-20",
+      "title": "AI-GEN-20 \u00b7 Analitik Ramalan",
+      "svg": "ai-control-diagrams/req-AI-GEN-20.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-20.dot"
+    },
+    {
+      "id": "req-AI-GEN-21",
+      "title": "AI-GEN-21 \u00b7 Pengelasan dan Pengekstrakan Entiti",
+      "svg": "ai-control-diagrams/req-AI-GEN-21.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-21.dot"
+    },
+    {
+      "id": "req-AI-GEN-22",
+      "title": "AI-GEN-22 \u00b7 Sokongan Keputusan",
+      "svg": "ai-control-diagrams/req-AI-GEN-22.svg",
+      "source": "ai-control-diagrams/req-AI-GEN-22.dot"
+    },
+    {
+      "id": "13-decisions",
+      "title": "Decisions that gate production activation",
+      "svg": "ai-control-diagrams/13-decisions.svg",
+      "source": "ai-control-diagrams/13-decisions.dot"
+    },
+    {
+      "id": "14-evidence",
+      "title": "Evidence levels for this draft",
+      "svg": "ai-control-diagrams/14-evidence.svg",
+      "source": "ai-control-diagrams/14-evidence.dot"
+    }
+  ]
+}

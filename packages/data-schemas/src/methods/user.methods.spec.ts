@@ -2663,3 +2663,85 @@ describe('private response cleanup before account deletion', () => {
     });
   });
 });
+
+describe('configured administrator promotion', () => {
+  it('promotes a verified account and invalidates the auth user cache', async () => {
+    enableAuthUserDocCache();
+    const user = await User.create({
+      email: 'owner@example.com',
+      emailVerified: true,
+      role: 'USER',
+      provider: 'local',
+    });
+    const cache = {
+      get: jest.fn().mockResolvedValue(['cached-owner']),
+      set: jest.fn().mockResolvedValue(true),
+      delete: jest.fn().mockResolvedValue(true),
+    };
+    const cached = createUserMethods(mongoose, { getCache: () => cache });
+    const result = await cached.promoteConfiguredAdmin({
+      userId: String(user._id),
+      email: user.email,
+      expectedRole: 'USER',
+    });
+    expect(result).toEqual({ id: String(user._id), role: 'ADMIN' });
+    expect(cache.delete).toHaveBeenCalledWith('cached-owner');
+    expect((await User.findById(user._id).lean())?.role).toBe('ADMIN');
+  });
+  it('never promotes an unverified or changed identity', async () => {
+    const user = await User.create({
+      email: 'owner@example.com',
+      emailVerified: false,
+      role: 'USER',
+    });
+    expect(
+      await methods.promoteConfiguredAdmin({
+        userId: String(user._id),
+        email: user.email,
+        expectedRole: 'USER',
+      }),
+    ).toBeNull();
+    await User.updateOne({ _id: user._id }, { emailVerified: true, email: 'changed@example.com' });
+    expect(
+      await methods.promoteConfiguredAdmin({
+        userId: String(user._id),
+        email: 'owner@example.com',
+        expectedRole: 'USER',
+      }),
+    ).toBeNull();
+    expect((await User.findById(user._id).lean())?.role).toBe('USER');
+  });
+  it('is idempotent when concurrent authenticated requests promote the same user', async () => {
+    const user = await User.create({
+      email: 'owner@example.com',
+      emailVerified: true,
+      role: 'USER',
+    });
+    const identity = { userId: String(user._id), email: user.email, expectedRole: 'USER' };
+    const results = await Promise.all([
+      methods.promoteConfiguredAdmin(identity),
+      methods.promoteConfiguredAdmin(identity),
+    ]);
+    expect(results).toEqual([
+      { id: String(user._id), role: 'ADMIN' },
+      { id: String(user._id), role: 'ADMIN' },
+    ]);
+  });
+  it('does not cross the account tenant partition', async () => {
+    const user = await User.create({
+      email: 'owner@example.com',
+      emailVerified: true,
+      role: 'USER',
+    });
+    await User.collection.updateOne({ _id: user._id }, { $set: { tenantId: 'tenant-a' } });
+    expect(
+      await methods.promoteConfiguredAdmin({
+        userId: String(user._id),
+        email: user.email,
+        expectedRole: 'USER',
+        tenantId: 'tenant-b',
+      }),
+    ).toBeNull();
+    expect((await User.findById(user._id).lean())?.role).toBe('USER');
+  });
+});

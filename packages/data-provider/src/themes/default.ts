@@ -108,6 +108,11 @@ export const defaultTheme: IThemeRGB = {
   'rgb-surface-composer': '255 255 255', // matching surface-chat
   'rgb-surface-search': '247 247 248', // matching surface-secondary
   'rgb-surface-sidebar': '247 247 248', // matching surface-primary-alt
+  'rgb-sidebar-text-primary': '33 33 33',
+  'rgb-sidebar-text-secondary': '66 66 66',
+  'rgb-sidebar-text-muted': '105 110 121',
+  'rgb-sidebar-text-secondary-alt': '89 89 89',
+  'rgb-sidebar-text-tertiary': '89 89 89',
   'rgb-surface-disabled': '236 236 236', // #ececec (gray-100)
   'rgb-text-disabled': '153 150 150', // #999696 (gray-400)
   'rgb-border-disabled': '227 227 227', // #e3e3e3 (gray-200)

@@ -566,3 +566,31 @@ describe('createLoadConfigModels – scoped discovery', () => {
     expect(getUserKeyValues).not.toHaveBeenCalled();
   });
 });
+
+describe('disabled custom models', () => {
+  it.each([false, true])('filters disabled models with discovery=%s', async (fetch) => {
+    const load = createLoadConfigModels({
+      getAppConfig: jest.fn().mockResolvedValue({
+        endpoints: {
+          custom: [
+            {
+              name: 'Ollama',
+              baseURL: 'http://localhost:11434/v1',
+              apiKey: 'ollama',
+              models: {
+                default: ['disabled', 'removed', 'sibling'],
+                fetch,
+                disabled: ['disabled'],
+                removed: ['removed'],
+              },
+            },
+          ],
+        },
+      }),
+      getUserKeyValues: jest.fn(),
+      fetchModels: jest.fn().mockResolvedValue(['disabled', 'removed', 'sibling']),
+    });
+    const result = await load({ user: { id: 'user-1' } } as ServerRequest);
+    expect(result.ollama).toEqual(['sibling']);
+  });
+});

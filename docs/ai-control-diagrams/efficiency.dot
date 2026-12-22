@@ -1,0 +1,16 @@
+digraph G {
+graph [rankdir=LR, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"0" [label="Reuse loaded request user/config", fillcolor="#e6f1ff", color="#356593", shape=box];
+"1" [label="Independent reads in parallel", fillcolor="#e6f1ff", color="#356593", shape=box];
+"2" [label="Authorize before retrieval/model\ninput", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"3" [label="Separate interactive and batch\npools", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"4" [label="Bound retries, cache scope and GPU\nconcurrency", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"5" [label="Record safe metrics and lifecycle\nevents", fillcolor="#ffeae3", color="#a95835", shape=box];
+"0" -> "1" [label="", style=solid];
+"1" -> "2" [label="", style=solid];
+"2" -> "3" [label="", style=solid];
+"3" -> "4" [label="", style=solid];
+"4" -> "5" [label="", style=solid];
+}

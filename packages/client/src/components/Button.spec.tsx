@@ -100,6 +100,21 @@ describe('Button', () => {
     expect(nav).toContain('size-theme-button');
   });
 
+  it('supports the current page on a navigation link without toggle-button semantics', () => {
+    render(
+      <Button asChild variant="nav" size="row">
+        <a href="/control/prompts" aria-current="page">
+          Prompts
+        </a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Prompts' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).not.toHaveAttribute('aria-pressed');
+    expect(link).toHaveClass('aria-[current=page]:bg-surface-nav-selected');
+    expect(link).toHaveClass('aria-[current=page]:text-text-primary');
+  });
+
   it('presses the message action to the pressed fill like ghost and keeps the carousel arrows on the fixed surface', () => {
     expect(cn(buttonVariants({ variant: 'message-action' }))).toContain(
       'hover:active:bg-surface-pressed',

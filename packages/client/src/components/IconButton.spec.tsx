@@ -53,7 +53,7 @@ describe('IconButton', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Stop' });
-    expect(button).toHaveClass('bg-surface-inverted', 'text-text-inverted');
+    expect(button).toHaveClass('bg-button-primary', 'text-text-inverted');
     expect(button).not.toHaveClass('text-text-primary', 'bg-text-primary');
   });
 
@@ -77,9 +77,9 @@ describe('IconButton', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(
-      'bg-surface-inverted',
+      'bg-button-primary',
       'text-text-inverted',
-      'hover:bg-surface-inverted-hover',
+      'hover:bg-button-primary-hover',
     );
   });
 });

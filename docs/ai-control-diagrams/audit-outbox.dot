@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"req" [label="Authenticated critical mutation\nrequest", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"validate" [label="Authorize + validate + idempotency", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"tx" [label="One local DB transaction\nMutation + audit-outbox event", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"reject" [label="If transaction fails\nNo mutation; safe non-success", fillcolor="#ffeae3", color="#a95835", shape=box];
+"response" [label="After durable commit\nReport committed outcome accurately", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"dispatch" [label="Outbox dispatcher\nAt-least-once delivery + retry", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"dedup" [label="Deduplicate event ID\nAppend to tenant audit chain", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"monitor" [label="Monitor backlog and missing\nevidence\nIndependent checkpoint/retention", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"req" -> "validate" [label="", style=solid];
+"validate" -> "tx" [label="", style=solid];
+"tx" -> "reject" [label="fails", style=solid];
+"tx" -> "response" [label="commits", style=solid];
+"tx" -> "dispatch" [label="durable pending event", style=solid];
+"dispatch" -> "dedup" [label="", style=solid];
+"dedup" -> "dispatch" [label="retry transient failure", style=solid];
+"dedup" -> "monitor" [label="delivered", style=solid];
+}

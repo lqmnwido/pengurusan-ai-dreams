@@ -1,0 +1,24 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"register" [label="Register exact repository +\nrevision\nDraft model record", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"artifact" [label="Trusted runtime controller\nVerify artifact and approved image", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"deploy" [label="Deploy into staging\nCPU/GPU resource policy", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"probe" [label="Probe API / model ID / capability", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"test" [label="Quality + security + recovery tests", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"approve" [label="Separate release approval", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"publish" [label="Bind immutable service release\nActivate new requests", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"old" [label="Keep prior revision draining\nRollback target preserved", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"fail" [label="Failed test / capacity / API\nmismatch\nRemain inactive; safe explanation", fillcolor="#ffeae3", color="#a95835", shape=box];
+"register" -> "artifact" [label="", style=solid];
+"artifact" -> "deploy" [label="", style=solid];
+"deploy" -> "probe" [label="", style=solid];
+"probe" -> "test" [label="compatible", style=solid];
+"probe" -> "fail" [label="incompatible", style=solid];
+"test" -> "approve" [label="evidence passes", style=solid];
+"test" -> "fail" [label="fails", style=solid];
+"approve" -> "publish" [label="approved", style=solid];
+"approve" -> "fail" [label="rejected", style=solid];
+"publish" -> "old" [label="replace prior binding", style=solid];
+}

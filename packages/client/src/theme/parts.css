@@ -590,3 +590,23 @@
     animation: none;
   }
 }
+
+/* Sidebar foregrounds may differ from the page without changing menus portaled outside it. */
+[data-theme-region='sidebar'] {
+  --surface-hover: var(--surface-nav-hover);
+  --surface-hover-alt: var(--surface-nav-hover);
+  --surface-active: var(--surface-nav-selected);
+  --surface-active-alt: var(--surface-nav-selected);
+  --text-primary: var(--sidebar-text-primary);
+  --text-secondary: var(--sidebar-text-secondary);
+  --text-secondary-alt: var(--sidebar-text-secondary-alt);
+  --text-tertiary: var(--sidebar-text-tertiary);
+  --text-muted: var(--sidebar-text-muted);
+}
+
+/* Conversation rows share navigation primitives but use the history panel's page colors. */
+[data-theme-region='history'] {
+  --surface-sidebar: var(--surface-tertiary);
+  --surface-nav-hover: var(--surface-hover);
+  --surface-nav-selected: var(--surface-active-alt);
+}

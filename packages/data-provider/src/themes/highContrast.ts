@@ -144,6 +144,11 @@ export const highContrastLightTheme: IThemeRGB = {
   'rgb-surface-composer': '255 255 255', // matching surface-chat
   'rgb-surface-search': '255 255 255', // matching surface-secondary
   'rgb-surface-sidebar': '255 255 255', // matching surface-primary-alt
+  'rgb-sidebar-text-primary': '0 0 0',
+  'rgb-sidebar-text-secondary': '0 0 0',
+  'rgb-sidebar-text-muted': '0 0 0',
+  'rgb-sidebar-text-secondary-alt': '0 0 0',
+  'rgb-sidebar-text-tertiary': '0 0 0',
   'rgb-surface-disabled': '255 255 255', // #ffffff
   'rgb-text-disabled': '87 87 87', // #575757
   'rgb-border-disabled': '87 87 87', // #575757
@@ -363,6 +368,11 @@ export const highContrastDarkTheme: IThemeRGB = {
   'rgb-surface-composer': '0 0 0', // matching surface-chat
   'rgb-surface-search': '0 0 0', // matching surface-secondary
   'rgb-surface-sidebar': '0 0 0', // matching surface-primary-alt
+  'rgb-sidebar-text-primary': '255 255 255',
+  'rgb-sidebar-text-secondary': '255 255 255',
+  'rgb-sidebar-text-muted': '255 255 255',
+  'rgb-sidebar-text-secondary-alt': '255 255 255',
+  'rgb-sidebar-text-tertiary': '255 255 255',
   'rgb-surface-disabled': '0 0 0', // #000000
   'rgb-text-disabled': '184 184 184', // #b8b8b8
   'rgb-border-disabled': '184 184 184', // #b8b8b8

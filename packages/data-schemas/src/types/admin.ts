@@ -1297,6 +1297,7 @@ export const AUDIT_ACTIONS = [
   'config.toggled',
   /** librechat.yaml reloaded without a config write; target `{ type: 'config', id: 'librechat.yaml' }`. */
   'config.reloaded',
+  'model.installed',
   /** Account lifecycle; `role_changed` covers IdP-driven role assignment. */
   'user.deleted',
   'user.role_changed',
@@ -1316,6 +1317,7 @@ export const AUDIT_ACTIONS = [
   'passkey.removed',
   /** Reads of the audit log itself and retention purges. */
   'audit.read',
+  'user_activity.read',
   'audit.exported',
   'audit.purged',
 ] as const;
@@ -1344,6 +1346,7 @@ export const AUDIT_ACTION_CATEGORY: Record<AuditAction, AuditCategory> = {
   'config.deleted': 'config',
   'config.toggled': 'config',
   'config.reloaded': 'config',
+  'model.installed': 'config',
   'user.deleted': 'user',
   'user.role_changed': 'user',
   'acl.granted': 'acl',
@@ -1360,6 +1363,7 @@ export const AUDIT_ACTION_CATEGORY: Record<AuditAction, AuditCategory> = {
   'passkey.registered': 'auth',
   'passkey.removed': 'auth',
   'audit.read': 'audit',
+  'user_activity.read': 'user',
   'audit.exported': 'audit',
   'audit.purged': 'audit',
 };

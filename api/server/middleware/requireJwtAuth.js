@@ -3,6 +3,7 @@ const passport = require('passport');
 const { logger } = require('@librechat/data-schemas');
 const {
   isEnabled,
+  withConfiguredAdmin,
   isTokenRetired,
   createRequiredTwoFactorGate,
   clearCloudFrontCookies,
@@ -19,7 +20,7 @@ const {
   isTwoFactorEnrollmentRequired,
 } = require('@librechat/api');
 const { getAppConfig } = require('~/server/services/Config');
-const { getUserById } = require('~/models');
+const { getUserById, promoteConfiguredAdmin } = require('~/models');
 
 const hasPassportStrategy = (strategy) =>
   typeof passport._strategy === 'function' && passport._strategy(strategy) != null;
@@ -264,7 +265,10 @@ const requireRumProxyAuth = (req, res, next) => {
   tryNextStrategy();
 };
 
-module.exports = requireJwtAuth;
+module.exports = withConfiguredAdmin(requireJwtAuth, {
+  email: process.env.admin_ai,
+  promote: promoteConfiguredAdmin,
+});
 module.exports.requireRumProxyAuth = requireRumProxyAuth;
 module.exports.requireTermsAcceptance = requireTermsAcceptance;
 module.exports.requireTermsAcceptanceOnRead = requireTermsAcceptanceOnRead;

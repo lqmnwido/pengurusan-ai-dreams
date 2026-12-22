@@ -21,6 +21,11 @@ const {
   applyOpenIDProfile,
   getAvatarSaveParams,
   isEmailDomainAllowed,
+  setOpenIdProviderHint,
+  createOpenIdPasswordAuthenticator,
+  exchangeKeycloakPassword,
+  resolvePentadbiranRole,
+  getPentadbiranRoleAssignment,
   getAvatarFileStrategy,
   resolvePreAuthAppConfig,
   resolveAppConfigForUser,
@@ -137,6 +142,11 @@ class CustomOpenIDStrategy extends OpenIDStrategy {
 
   authorizationRequestParams(req, options) {
     const params = super.authorizationRequestParams(req, options);
+    setOpenIdProviderHint(
+      params,
+      process.env.OPENID_KEYCLOAK_IDP_HINT,
+      req.path?.endsWith('/openid/keycloak'),
+    );
     if (options?.state && !params.has('state')) {
       params.set('state', options.state);
     }
@@ -614,6 +624,10 @@ async function hasOpenIdAdminRole({ tokenset, claims, userinfo, resolvedOverageG
  * maps the rest.
  */
 async function resolveOpenIdClaimsRole(account, claimsContext) {
+  const pentadbiran = getPentadbiranRoleAssignment(account, claimsContext.pentadbiranRole);
+  if (pentadbiran) {
+    return pentadbiran;
+  }
   const adminClaim = await hasOpenIdAdminRole(claimsContext);
   if (adminClaim) {
     return { role: SystemRoles.ADMIN, adminRoleGranted: true, demoted: false };
@@ -788,7 +802,20 @@ async function processOpenIDAuth(tokenset, existingUsersOnly = false) {
     idOnTheSource: userinfo.oid,
   };
 
-  const claimsContext = { username, tokenset, claims, userinfo, resolvedOverageGroups };
+  const pentadbiranRole = await resolvePentadbiranRole({
+    config: baseConfig?.registration?.pentadbiran,
+    identity: userinfo.preferred_username,
+    accessToken: tokenset.access_token,
+    fetch: undici.fetch,
+  });
+  const claimsContext = {
+    username,
+    tokenset,
+    claims,
+    userinfo,
+    resolvedOverageGroups,
+    pentadbiranRole,
+  };
   let claimsRole;
   if (user) {
     user = applyOpenIDProfile(user, profile);
@@ -813,6 +840,9 @@ async function processOpenIDAuth(tokenset, existingUsersOnly = false) {
   const roleBeforeClaims = user.role;
   claimsRole ??= await resolveOpenIdClaimsRole(user, claimsContext);
   applyOpenIdClaimsRole(user, username, claimsRole);
+  if (pentadbiranRole) {
+    user.pentadbiranRoleName = pentadbiranRole.roleName;
+  }
 
   /**
    * The earlier login-policy check ran with the role the account had before this token's
@@ -1024,7 +1054,24 @@ function getOpenIdConfig() {
   return openidConfig;
 }
 
+const authenticateOpenIdPassword = createOpenIdPasswordAuthenticator((username, password) => {
+  const config = getOpenIdConfig();
+  const metadata = config.serverMetadata();
+  return exchangeKeycloakPassword({
+    username,
+    password,
+    issuer: metadata.issuer,
+    tokenEndpoint: metadata.token_endpoint,
+    jwksUri: metadata.jwks_uri,
+    clientId: process.env.OPENID_CLIENT_ID,
+    clientSecret: process.env.OPENID_CLIENT_SECRET,
+    scope: process.env.OPENID_SCOPE || 'openid profile email',
+    fetchToken: customFetch,
+  });
+}, processOpenIDAuth);
+
 module.exports = {
+  authenticateOpenIdPassword,
   setupOpenId,
   getOpenIdConfig,
   getOpenIdEmail,

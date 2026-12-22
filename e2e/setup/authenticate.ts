@@ -70,6 +70,8 @@ async function authenticate(config: FullConfig, user: User) {
     // Set localStorage before navigating to the page
     await page.context().addInitScript(() => {
       localStorage.setItem('navVisible', 'true');
+      // Registration and login use English accessible names.
+      localStorage.setItem('lang', JSON.stringify('en-US'));
     });
     console.log('🤖: ✔️  localStorage: set Nav as Visible', storageState);
 

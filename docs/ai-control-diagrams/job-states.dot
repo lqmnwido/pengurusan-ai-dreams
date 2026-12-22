@@ -1,0 +1,23 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"queued" [label="queued\nIdempotency key + pinned release", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"running" [label="running\nStage attempt + heartbeat", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"retry" [label="retry waiting\nTransient error only", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"partial" [label="partial\nMissing pages/segments identified", fillcolor="#ffeae3", color="#a95835", shape=box];
+"failed" [label="failed\nSafe code + retry eligibility", fillcolor="#ffeae3", color="#a95835", shape=box];
+"cancel" [label="cancel requested → cancelled\nCooperative/forced semantics\nexplicit", fillcolor="#ffeae3", color="#a95835", shape=box];
+"success" [label="succeeded\nAuthorized artifact references", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"review" [label="pending review\naccepted / edited / rejected", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"queued" -> "running" [label="worker lease", style=solid];
+"running" -> "retry" [label="transient failure", style=solid];
+"retry" -> "running" [label="bounded retry", style=solid];
+"running" -> "partial" [label="usable incomplete result", style=solid];
+"running" -> "failed" [label="terminal failure", style=solid];
+"queued" -> "cancel" [label="cancel", style=solid];
+"running" -> "cancel" [label="cancel", style=solid];
+"running" -> "success" [label="complete", style=solid];
+"success" -> "review" [label="", style=solid];
+"partial" -> "review" [label="explicit partial review", style=solid];
+}

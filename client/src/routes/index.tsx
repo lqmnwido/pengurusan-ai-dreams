@@ -20,6 +20,7 @@ import dashboardRoutes from './Dashboard';
 import WithRum from '~/lib/rum/WithRum';
 import ShareEntry from './ShareEntry';
 import ChatRoute from './ChatRoute';
+import Control from './Control';
 import Root from './Root';
 
 const AuthLayout = () => (
@@ -39,6 +40,14 @@ const loadSkillsView = () =>
   importWithRecovery(() => import('~/components/Skills/layouts/SkillsView')).then((m) => ({
     Component: m.default,
   }));
+
+const loadActivity = () =>
+  importWithRecovery(() => import('~/components/Activity/Activity')).then((m) => ({
+    Component: m.default,
+  }));
+
+const loadConsole = () =>
+  importWithRecovery(() => import('./Console')).then((m) => ({ Component: m.default }));
 
 const loadInsightsView = () =>
   importWithRecovery(() => import('~/components/Insights')).then((m) => ({
@@ -167,6 +176,14 @@ export const router = createBrowserRouter(
                   element: <ChatRoute />,
                 },
                 {
+                  path: 'control/:panelId',
+                  element: <Control />,
+                },
+                {
+                  path: 'ai/:moduleId/:sectionId?',
+                  lazy: loadConsole,
+                },
+                {
                   path: 'search',
                   lazy: loadSearch,
                 },
@@ -186,6 +203,10 @@ export const router = createBrowserRouter(
                 {
                   path: 'skills',
                   lazy: loadSkillsView,
+                },
+                {
+                  path: 'admin/activity',
+                  lazy: loadActivity,
                 },
                 {
                   path: 'insights',

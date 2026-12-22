@@ -1,5 +1,4 @@
 import { JSX } from 'react/jsx-runtime';
-import { cn } from '~/utils';
 
 export default function SendIcon({
   size = 24,
@@ -14,7 +13,7 @@ export default function SendIcon({
       height={size}
       viewBox={'0 0 24 24'}
       fill="none"
-      className={cn('text-text-inverted', className)}
+      className={className}
       aria-hidden="true"
     >
       <path

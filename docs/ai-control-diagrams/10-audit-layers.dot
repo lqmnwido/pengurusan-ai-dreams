@@ -1,0 +1,22 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"request" [label="Consumer request / administrator\naction\nVerified actor + app + request ID", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"admin" [label="Administrative security ledger\nConfig / access / MCP / releases", fillcolor="#ffeae3", color="#a95835", shape=box];
+"spans" [label="Execution traces\nRequest → job → stage → model/tool\nattempts", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"review" [label="Module review ledger\nAccepted / edited / rejected\nrevision", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"chain" [label="Existing append-only AuditLog\nPer-tenant/platform hash chains", fillcolor="#e6f1ff", color="#356593", shape=box];
+"trace" [label="Proposed bounded trace/metrics\nstore\nVersion IDs, latency, cost units,\nsafe codes", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"business" [label="Owning module revision + outbox\nOfficial actor and source/result\nversions", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"join" [label="Operations & Audit timeline\nRequest ID + job ID + release +\nreview reference", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"request" -> "admin" [label="", style=solid];
+"request" -> "spans" [label="", style=solid];
+"request" -> "review" [label="", style=solid];
+"admin" -> "chain" [label="", style=solid];
+"spans" -> "trace" [label="", style=solid];
+"review" -> "business" [label="", style=solid];
+"chain" -> "join" [label="authorized metadata", style=solid];
+"trace" -> "join" [label="redacted spans", style=solid];
+"business" -> "join" [label="review reference", style=solid];
+}

@@ -1,0 +1,16 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"local" [label="Local source read\nConfig, MCP, Actions, AuditLog", fillcolor="#e6f1ff", color="#356593", shape=box];
+"public" [label="Public documentation read\nLibreChat / MCP / vLLM / model\ncards", fillcolor="#e6f1ff", color="#356593", shape=box];
+"design" [label="Proposed architecture and contract\ndiagrams", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"doc" [label="Document validation\nIDs, SVG generation, browser layout\nand filters", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"runtime" [label="Runtime integration and model\nbenchmarks\nNOT performed in this task", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"accept" [label="Production acceptance\nRequires real deployment evidence", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"local" -> "design" [label="observed foundations", style=solid];
+"public" -> "design" [label="protocol/API references", style=solid];
+"design" -> "doc" [label="render/check", style=solid];
+"doc" -> "runtime" [label="next implementation work", style=solid];
+"runtime" -> "accept" [label="only after passing tests", style=solid];
+}

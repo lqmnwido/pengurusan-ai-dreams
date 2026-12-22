@@ -1,0 +1,20 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"source" [label="Source baseline + approved scope\nBA / module owner", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"data" [label="Data owner approval\nClassification + permitted\ndestinations", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"quality" [label="Held-out quality / BM-BI-Jawi\nevidence\nDomain reviewers", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"runtime" [label="Runtime readiness + license\nsuitability\nInfrastructure / procurement", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"security" [label="Identity + grants + tool effects +\naudit durability\nSecurity / platform owner", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"gate" [label="All release gates satisfied?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"pilot" [label="Publish one scoped pilot service", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"hold" [label="Remain draft / staging\nRecord unresolved decision and\nowner", fillcolor="#ffeae3", color="#a95835", shape=box];
+"source" -> "gate" [label="", style=solid];
+"data" -> "gate" [label="", style=solid];
+"quality" -> "gate" [label="", style=solid];
+"runtime" -> "gate" [label="", style=solid];
+"security" -> "gate" [label="", style=solid];
+"gate" -> "pilot" [label="yes", style=solid];
+"gate" -> "hold" [label="no", style=solid];
+}

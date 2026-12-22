@@ -1,0 +1,37 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"actor" [label="QA reviewer compares responses\nbefore publishing a service\nrelease.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"auth" [label="Authenticate app/actor\nAuthorize service + source + data\nclass", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"step0" [label="Select immutable dataset and\nrelease", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step1" [label="run baseline/candidate", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step2" [label="apply deterministic metrics", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step3" [label="blinded expert review", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step4" [label="approve/reject", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step5" [label="retain reproducible evidence.", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"output" [label="Versioned output / artifact /\nreview event\nOfficial record remains with module", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"failure" [label="Denied / failed / partial /\ncancelled\nSafe code; manual review or\neligible retry", fillcolor="#ffeae3", color="#a95835", shape=box];
+"model0" [label="Qwen/Qwen3-32B — text test target", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"model1" [label="BAAI/bge-m3 — retrieval test target", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"model2" [label="openai/whisper-large-v3 — speech\ntest target", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"model3" [label="PaddlePaddle/latin_PP-OCRv5_mobile_\nrec — OCR test target", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"tools" [label="TOOLS\nEvaluation runner; schema/citation\nvalidators; metrics store;\ncomparison UI", fillcolor="#e6f1ff", color="#356593", shape=box];
+"review" [label="REVIEW / ACCEPTANCE\nHuman/domain rubric remains\nauthoritative; include access,\nfailure, retry, cancellation and\nrollback checks.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"actor" -> "auth" [label="", style=solid];
+"auth" -> "step0" [label="", style=solid];
+"step0" -> "step1" [label="", style=solid];
+"step1" -> "step2" [label="", style=solid];
+"step2" -> "step3" [label="", style=solid];
+"step3" -> "step4" [label="", style=solid];
+"step4" -> "step5" [label="", style=solid];
+"step5" -> "output" [label="", style=solid];
+"auth" -> "failure" [label="denied", style=solid];
+"step4" -> "failure" [label="failure / insufficient evidence", style=solid];
+"step2" -> "model0" [label="model dependency", style=dashed];
+"step2" -> "model1" [label="model dependency", style=dashed];
+"step2" -> "model2" [label="model dependency", style=dashed];
+"step2" -> "model3" [label="model dependency", style=dashed];
+"step1" -> "tools" [label="runtime capability", style=dashed];
+"output" -> "review" [label="verify before official use", style=solid];
+}

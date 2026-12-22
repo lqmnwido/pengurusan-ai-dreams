@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"actor" [label="User listens to approved text if an\naccepted voice service is enabled.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"auth" [label="Authenticate app/actor\nAuthorize service + source + data\nclass", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"step0" [label="Validate approved text", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step1" [label="apply pronunciation glossary", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step2" [label="synthesize", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step3" [label="assess audio", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step4" [label="deliver derivative.", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"output" [label="Versioned output / artifact /\nreview event\nOfficial record remains with module", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"failure" [label="Denied / failed / partial /\ncancelled\nSafe code; manual review or\neligible retry", fillcolor="#ffeae3", color="#a95835", shape=box];
+"model0" [label="facebook/mms-tts-zlm — Malay", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"model1" [label="facebook/mms-tts-eng — English", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"tools" [label="TOOLS\nTTS runtime TBC; audio review;\nobject store", fillcolor="#e6f1ff", color="#356593", shape=box];
+"review" [label="REVIEW / ACCEPTANCE\nBM/BI pronunciation,\nintelligibility and voice rights.\nMMS speech checkpoints are research\nselections with CC-BY-NC-4.0\nlicensing; deployment rights must\nbe checked.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"actor" -> "auth" [label="", style=solid];
+"auth" -> "step0" [label="", style=solid];
+"step0" -> "step1" [label="", style=solid];
+"step1" -> "step2" [label="", style=solid];
+"step2" -> "step3" [label="", style=solid];
+"step3" -> "step4" [label="", style=solid];
+"step4" -> "output" [label="", style=solid];
+"auth" -> "failure" [label="denied", style=solid];
+"step3" -> "failure" [label="failure / insufficient evidence", style=solid];
+"step2" -> "model0" [label="model dependency", style=dashed];
+"step2" -> "model1" [label="model dependency", style=dashed];
+"step1" -> "tools" [label="runtime capability", style=dashed];
+"output" -> "review" [label="verify before official use", style=solid];
+}

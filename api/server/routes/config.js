@@ -32,6 +32,7 @@ const {
 const {
   DEFAULT_MCP_APP_CSP_LIMITS,
   EModelEndpoint,
+  SystemRoles,
   defaultSocialLogins,
   resolveMCPAppsPolicy,
 } = require('librechat-data-provider');
@@ -105,6 +106,10 @@ function buildPreLoginPayload() {
     openidLoginEnabled: isOpenIdEnabled,
     openidLabel: process.env.OPENID_BUTTON_LABEL || 'Continue with OpenID',
     openidImageUrl: process.env.OPENID_IMAGE_URL,
+    openidKeycloakLoginEnabled: isOpenIdEnabled && !!process.env.OPENID_KEYCLOAK_IDP_HINT?.trim(),
+    openidPasswordLoginEnabled:
+      isOpenIdEnabled && isEnabled(process.env.OPENID_PASSWORD_GRANT_ENABLED),
+    openidLogoOnly: isEnabled(process.env.OPENID_LOGO_ONLY),
     openidAutoRedirect: isEnabled(process.env.OPENID_AUTO_REDIRECT),
     samlLoginEnabled: !isOpenIdEnabled && isSamlEnabled,
     samlLabel: process.env.SAML_BUTTON_LABEL,
@@ -363,6 +368,10 @@ router.get('/', async function (req, res) {
       rum: getRumConfig(appConfig?.config?.telemetry),
       clientLimits: getClientLimits(appConfig?.config?.clientLimits),
       fileUploadSseEnabled: isEnabled(process.env.FILE_UPLOAD_SSE_ENABLED),
+      activityDashboardDays: appConfig?.config?.userActivity?.maxDashboardDays,
+      userActivityEnabled:
+        req.user?.role === SystemRoles.ADMIN && appConfig?.config?.userActivity?.enabled === true,
+      knowledgeBaseEnabled: !!process.env.RAG_API_URL && appConfig?.knowledgeBase?.enabled === true,
       endpointsDropParamsMap: endpointsDropParamsMap,
     };
 

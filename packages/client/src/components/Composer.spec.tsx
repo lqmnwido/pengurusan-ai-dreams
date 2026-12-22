@@ -46,7 +46,7 @@ describe('Composer', () => {
       />,
     );
     const button = screen.getByRole('button', { name: 'Stop' });
-    expect(button).toHaveClass('bg-surface-inverted', 'text-text-inverted');
+    expect(button).toHaveClass('bg-button-primary', 'text-text-inverted');
     expect(button.querySelector('svg')).not.toHaveClass('text-surface-primary');
   });
 

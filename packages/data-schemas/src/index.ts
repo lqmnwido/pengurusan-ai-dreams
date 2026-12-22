@@ -212,3 +212,6 @@ export * from './postgres/import';
 export * from './postgres/mongo';
 
 export { migrateMCPReservationIndex } from './migrations/mcpReservations';
+
+export { createApiServiceMethods } from './methods/service';
+export type { ApiServiceMethods, ServiceScope } from './methods/service';

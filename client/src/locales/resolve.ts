@@ -30,6 +30,7 @@ export const supportedLocales = [
   'lt',
   'lv',
   'mr',
+  'ms',
   'nb',
   'nl',
   'nn',

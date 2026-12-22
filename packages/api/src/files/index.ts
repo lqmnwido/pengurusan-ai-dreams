@@ -13,6 +13,7 @@ export * from './extract';
 export * from './documents/crud';
 export * from './encode';
 export * from './filter';
+export * from './knowledge';
 export * from './format';
 export * from './mime';
 export * from './mistral/crud';

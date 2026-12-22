@@ -62,20 +62,27 @@ it('persists the setup destination before an OAuth provider navigation', async (
   expect(sessionStorage.getItem(SESSION_KEY)).toBe(destination);
 });
 
-it('persists the same setup destination before automatic OIDC navigation', async () => {
-  mockConfig = {
-    ...mockConfig,
-    openidLoginEnabled: true,
-    openidAutoRedirect: true,
-    openidLabel: 'OpenID',
-  };
-  render(
-    <MemoryRouter initialEntries={[entry]}>
-      <Login />
-    </MemoryRouter>,
-  );
-  await waitFor(() =>
-    expect(window.location.href).toBe('http://localhost:3080/librechat/oauth/openid'),
-  );
-  expect(sessionStorage.getItem(SESSION_KEY)).toBe(destination);
-});
+it.each([
+  [false, 'openid'],
+  [true, 'openid/keycloak'],
+])(
+  'persists the setup destination before automatic OIDC navigation (Keycloak: %s)',
+  async (keycloak, path) => {
+    mockConfig = {
+      ...mockConfig,
+      openidLoginEnabled: true,
+      openidAutoRedirect: true,
+      openidKeycloakLoginEnabled: keycloak,
+      openidLabel: 'OpenID',
+    };
+    render(
+      <MemoryRouter initialEntries={[entry]}>
+        <Login />
+      </MemoryRouter>,
+    );
+    await waitFor(() =>
+      expect(window.location.href).toBe(`http://localhost:3080/librechat/oauth/${path}`),
+    );
+    expect(sessionStorage.getItem(SESSION_KEY)).toBe(destination);
+  },
+);

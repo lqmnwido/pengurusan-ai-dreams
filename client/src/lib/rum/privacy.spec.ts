@@ -11,6 +11,8 @@ const url = `https://alice:${secret}@librechat.example/c/new?tempToken=${secret}
 
 it.each([
   '/login',
+  '/ai/testing/playground',
+  '/app/ai/testing/playground',
   '/login/2fa',
   '/login/2fa/setup',
   '/register',
@@ -22,7 +24,7 @@ it.each([
   '/app/login/2fa',
   '/LOGIN/2fa',
   '/%6cogin/2fa',
-])('excludes the authentication route %s', (pathname) => {
+])('excludes the private route %s', (pathname) => {
   expect(isReplayRouteAllowed(pathname)).toBe(false);
 });
 
@@ -272,6 +274,9 @@ it.each([
   '/api/auth/passkey/login/verify',
   '/api/auth/graph-token',
   '/oauth/openid/callback',
+  '/oauth/openid/password',
+  '/app/oauth/openid/password',
+  '/app/oauth/%6fpenid/password/',
   '/oauth/saml/callback',
   '/api/user/verify',
   '/api/user/verify/resend',
@@ -295,6 +300,8 @@ it.each([
   '/api/admin/oauth/exchange',
   '/api/admin/oauth/refresh',
   '/api/admin/config/user/user-123/fields',
+  '/api/models/test',
+  '/api/models/test/agents/agent_example',
   '/api/admin/config/tenant/tenant-123/changes',
   '/api/admin/langfuse/connection',
   '/api/admin/langfuse/connection/test',
@@ -345,6 +352,9 @@ it.each([
 
 it.each([
   '/api/agents/chat',
+  '/api/agents/v1/agents/translate/',
+  '/app/api/agents/v1/agents/translate/',
+  '/api/agent-services',
   '/api/messages',
   '/api/user',
   '/api/user/preferences',

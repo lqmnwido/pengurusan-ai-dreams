@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"gen" [label="Prior verified chain head\nseq 100 · hash(100)", fillcolor="#e6f1ff", color="#356593", shape=box];
+"a" [label="Entry seq 101\nActor + action + target + time +\nmetadata\nprevHash = hash(100)", fillcolor="#ffeae3", color="#a95835", shape=box];
+"b" [label="Entry seq 102\nprevHash = hash(101)\nSHA-256(canonical event fields)", fillcolor="#ffeae3", color="#a95835", shape=box];
+"c" [label="Entry seq 103\nprevHash = hash(102)", fillcolor="#ffeae3", color="#a95835", shape=box];
+"verify" [label="Verifier recomputes hashes\nChecks sequence and previous links", fillcolor="#e6f1ff", color="#356593", shape=box];
+"anchor" [label="Proposed independent trusted\ncheckpoint\nSigned seq + head hash outside\nprimary DB", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"export" [label="Authorized export / SIEM evidence\nRetention checkpoint retained", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"gen" -> "a" [label="illustrative prior chain", style=solid];
+"a" -> "b" [label="hash link", style=solid];
+"b" -> "c" [label="hash link", style=solid];
+"a" -> "verify" [label="read", style=solid];
+"b" -> "verify" [label="read", style=solid];
+"c" -> "verify" [label="read", style=solid];
+"c" -> "anchor" [label="periodic anchor", style=solid];
+"verify" -> "export" [label="verified range", style=solid];
+"anchor" -> "export" [label="compare trusted head", style=solid];
+}

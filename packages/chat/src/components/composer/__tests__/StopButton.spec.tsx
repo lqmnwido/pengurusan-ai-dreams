@@ -14,7 +14,7 @@ describe('StopButton', () => {
     render(<StopButton stop={jest.fn()} setShowStopButton={jest.fn()} />);
 
     const button = screen.getByTestId('stop-generation-button');
-    expect(button).toHaveClass('bg-surface-inverted', 'text-text-inverted');
+    expect(button).toHaveClass('bg-button-primary', 'text-text-inverted');
     expect(button.querySelector('rect')).toHaveAttribute('fill', 'currentColor');
   });
 

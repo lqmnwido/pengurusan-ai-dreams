@@ -7,9 +7,10 @@ import Item from './Item';
 type ListProps = {
   onCreate: () => void;
   headingId?: string;
+  canCreate?: boolean;
 };
 
-export default function List({ onCreate, headingId }: ListProps) {
+export default function List({ onCreate, headingId, canCreate = true }: ListProps) {
   const localize = useLocalize();
   const { data, isLoading, isError, isFetching, refetch } = useGetAgentApiKeysQuery();
 
@@ -51,10 +52,12 @@ export default function List({ onCreate, headingId }: ListProps) {
             {localize('com_ui_api_keys_empty_text')}
           </p>
         </div>
-        <Button size="sm" className="mt-1 gap-1.5" onClick={onCreate}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          {localize('com_ui_create_api_key')}
-        </Button>
+        {canCreate && (
+          <Button size="sm" className="mt-1 gap-1.5" onClick={onCreate}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            {localize('com_ui_create_api_key')}
+          </Button>
+        )}
       </div>
     );
   }

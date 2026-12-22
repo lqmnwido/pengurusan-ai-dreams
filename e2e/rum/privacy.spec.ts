@@ -105,6 +105,13 @@ for (const mode of ['proxy', 'direct'] as const) {
       const { traces } = await fixture(page, secret, base);
       const scenarios = [
         {
+          path: '/oauth/openid/password',
+          method: 'POST',
+          requestBody: JSON.stringify({ username: 'test-user', password: secret }),
+          responseBody: JSON.stringify({ token: secret }),
+          credential: true,
+        },
+        {
           path: '/api/auth/login',
           method: 'POST',
           requestBody: JSON.stringify({ email: 'user@example.test', password: secret }),
@@ -144,6 +151,13 @@ for (const mode of ['proxy', 'direct'] as const) {
           credential: true,
         },
         {
+          path: '/api/models/test',
+          method: 'POST',
+          requestBody: JSON.stringify({ prompt: secret }),
+          responseBody: JSON.stringify({ output: secret }),
+          credential: true,
+        },
+        {
           path: '/api/agents/chat',
           method: 'POST',
           requestBody: JSON.stringify({ text: 'normal-chat-request' }),
@@ -152,7 +166,7 @@ for (const mode of ['proxy', 'direct'] as const) {
         },
       ];
       const requests: { path: string; method: string; body: string | null }[] = [];
-      await page.route(`http://librechat.test${base}/api/**`, async (route) => {
+      await page.route(`http://librechat.test${base}/**`, async (route) => {
         const request = route.request();
         const path = new URL(request.url()).pathname;
         const scenario = scenarios.find((entry) => `${base}${entry.path}` === path);

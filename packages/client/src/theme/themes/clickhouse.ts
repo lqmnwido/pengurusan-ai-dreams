@@ -135,6 +135,11 @@ export const clickHouseLightTheme: IThemeRGB = {
   'rgb-surface-composer': '255 255 255', // #ffffff (background.default)
   'rgb-surface-search': '251 252 255', // #fbfcff (field.color.background.default)
   'rgb-surface-sidebar': '255 255 255', // #ffffff (sidebar.main.color.background.default)
+  'rgb-sidebar-text-primary': '22 21 23',
+  'rgb-sidebar-text-secondary': '83 87 95',
+  'rgb-sidebar-text-muted': '105 110 121',
+  'rgb-sidebar-text-secondary-alt': '83 87 95',
+  'rgb-sidebar-text-tertiary': '105 110 121',
   'rgb-surface-disabled': '223 223 223', // #dfdfdf (button.basic.color.primary.background.disabled)
   'rgb-text-disabled': '160 160 160', // #a0a0a0 (text.disabled)
   'rgb-border-disabled': '223 223 223', // #dfdfdf (field.color.stroke.disabled)
@@ -334,6 +339,11 @@ export const clickHouseDarkTheme: IThemeRGB = {
   'rgb-surface-composer': '45 45 45', // #2d2d2d (field.color.background.default)
   'rgb-surface-search': '45 45 45', // #2d2d2d (field.color.background.default)
   'rgb-surface-sidebar': '31 31 28', // #1f1f1c (sidebar.main.color.background.default)
+  'rgb-sidebar-text-primary': '255 255 255',
+  'rgb-sidebar-text-secondary': '204 207 211',
+  'rgb-sidebar-text-muted': '179 182 189',
+  'rgb-sidebar-text-secondary-alt': '204 207 211',
+  'rgb-sidebar-text-tertiary': '179 182 189',
   'rgb-surface-disabled': '65 65 65', // #414141 (button.basic.color.primary.background.disabled)
   'rgb-text-disabled': '128 128 128', // #808080 (text.disabled)
   'rgb-border-disabled': '65 65 65', // #414141 (field.color.stroke.disabled)

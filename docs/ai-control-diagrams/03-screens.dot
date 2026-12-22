@@ -1,0 +1,26 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"list" [label="Models list\nCapability · exact checkpoint ·\nhealth", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"details" [label="Model detail\nOverview | Runtime | Parameters |\nAccess | Tests | Audit", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"draft" [label="Draft registration", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"probe" [label="Endpoint/capability probe", fillcolor="#e6f1ff", color="#356593", shape=box];
+"failed" [label="Failed / incompatible\nExplain safe code; fix and retry", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"tested" [label="Tested model revision", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"approved" [label="Approved for permitted data classes", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"active" [label="Active binding for new requests", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"drain" [label="Draining old deployment\nExisting pinned jobs finish/cancel", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"retired" [label="Retired / unavailable to new\nrequests", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"list" -> "details" [label="open", style=solid];
+"details" -> "draft" [label="edit", style=solid];
+"draft" -> "probe" [label="validate", style=solid];
+"probe" -> "failed" [label="failure", style=solid];
+"failed" -> "draft" [label="correct", style=solid];
+"probe" -> "tested" [label="probe + evaluation pass", style=solid];
+"tested" -> "approved" [label="separate approval", style=solid];
+"approved" -> "active" [label="activate", style=solid];
+"active" -> "drain" [label="replace / suspend", style=solid];
+"drain" -> "retired" [label="drain complete", style=solid];
+"active" -> "draft" [label="new revision, not in-place mutation", style=solid];
+}

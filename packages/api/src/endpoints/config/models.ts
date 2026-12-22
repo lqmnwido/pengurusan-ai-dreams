@@ -347,6 +347,14 @@ export function createLoadConfigModels(deps: LoadConfigModelsDeps) {
       }
     }
 
+    for (const [name, endpoint] of Object.entries(endpointsMap)) {
+      if (!endpoint.models?.disabled?.length && !endpoint.models?.removed?.length) continue;
+      const disabled = new Set([
+        ...(endpoint.models?.disabled ?? []),
+        ...(endpoint.models?.removed ?? []),
+      ]);
+      modelsConfig[name] = modelsConfig[name].filter((id) => !disabled.has(id));
+    }
     return modelsConfig;
   };
 }

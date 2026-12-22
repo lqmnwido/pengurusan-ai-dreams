@@ -1245,6 +1245,11 @@ describe('theme registry', () => {
         'rgb-surface-composer': ['rgb-surface-chat', 'rgb-surface-chat'],
         'rgb-surface-search': ['rgb-surface-secondary', 'rgb-surface-secondary'],
         'rgb-surface-sidebar': ['rgb-surface-primary-alt', 'rgb-surface-primary-alt'],
+        'rgb-sidebar-text-primary': ['rgb-text-primary', 'rgb-text-primary'],
+        'rgb-sidebar-text-secondary': ['rgb-text-secondary', 'rgb-text-secondary'],
+        'rgb-sidebar-text-muted': ['rgb-text-muted', 'rgb-text-muted'],
+        'rgb-sidebar-text-secondary-alt': ['rgb-text-secondary-alt', 'rgb-text-secondary-alt'],
+        'rgb-sidebar-text-tertiary': ['rgb-text-tertiary', 'rgb-text-tertiary'],
       };
       expect(
         Object.fromEntries(layerRoleSources.map(([role, light, dark]) => [role, [light, dark]])),

@@ -28,7 +28,10 @@ export default function MCPBuilderPanel() {
    * drawer, or the insights route collapsing it), so only a visible panel
    * releases its catalog ahead of the background warmup schedule */
   const sidebarExpanded = useRecoilValue(store.sidebarExpanded);
-  const panelVisible = sidebarExpanded && !location.pathname.startsWith('/insights');
+  const panelVisible =
+    location.pathname === '/control/mcp-builder' ||
+    location.pathname === '/ai/configuration/tools' ||
+    (sidebarExpanded && !location.pathname.startsWith('/insights'));
   useEffect(() => {
     if (panelVisible) {
       activateCatalog('mcpServers');

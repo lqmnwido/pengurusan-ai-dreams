@@ -25,6 +25,9 @@ export interface IUser extends Document {
   avatar?: string;
   provider: string;
   role?: string;
+  pentadbiranRoleName?: string | null;
+  /** Derived for the authenticated response, never persisted or trusted from a client. */
+  isSuperAdmin?: boolean;
   googleId?: string;
   facebookId?: string;
   openidId?: string;

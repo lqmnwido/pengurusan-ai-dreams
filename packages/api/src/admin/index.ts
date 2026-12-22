@@ -35,3 +35,9 @@ export type { AdminAuditLogDeps } from './auditLog';
 export type { CascadeStep, CascadeOutcome } from './cascade';
 export type { AdminCodeEnvironmentDeps } from './code';
 export type { AdminAuditEmitter, AdminAuditEvent, RecordAuditEntry } from './audit';
+
+export * from './activity';
+
+export { createModelDetectionHandlers } from './detection';
+
+export { createModelInstallHandlers } from './install';

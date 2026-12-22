@@ -1,3 +1,4 @@
+const services = require('./services');
 const express = require('express');
 const {
   reportLocatorTraversalFailure,
@@ -151,6 +152,7 @@ router.use('/v1/responses', responses);
  * Mounted before the catch-all execution router so management requests cannot
  * inherit execution authentication or API-key fallback behavior.
  */
+router.use('/v1/agents', services);
 router.use('/v1/agents', management);
 router.use('/v1/skills', skills);
 

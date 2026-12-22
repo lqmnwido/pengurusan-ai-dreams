@@ -1,4 +1,12 @@
 export enum QueryKeys {
+  adminAiUsers = 'adminAiUsers',
+  adminAiRoles = 'adminAiRoles',
+  apiServices = 'apiServices',
+  modelMetadata = 'modelMetadata',
+  modelInstall = 'modelInstall',
+  modelSettings = 'modelSettings',
+  modelSettingsCapabilities = 'modelSettingsCapabilities',
+  adminActivity = 'adminActivity',
   slackApps = 'slackApps',
   slackWorkspaces = 'slackWorkspaces',
   agentChannelWorkspaceRoutes = 'agentChannelWorkspaceRoutes',
@@ -48,6 +56,7 @@ export enum QueryKeys {
   channelLinks = 'channelLinks',
   agentChannelManifest = 'agentChannelManifest',
   files = 'files',
+  knowledgeSources = 'knowledgeSources',
   fileConfig = 'fileConfig',
   tools = 'tools',
   toolAuth = 'toolAuth',
@@ -146,6 +155,14 @@ export const DynamicQueryKeys = {
 } as const;
 
 export enum MutationKeys {
+  adminAiRole = 'adminAiRole',
+  playground = 'playground',
+  agentPlayground = 'agentPlayground',
+  apiServiceSave = 'apiServiceSave',
+  apiServicePublish = 'apiServicePublish',
+  modelMetadata = 'modelMetadata',
+  modelInstall = 'modelInstall',
+  modelSettings = 'modelSettings',
   slackApps = 'slackApps',
   slackWorkspaces = 'slackWorkspaces',
   agentChannelWorkspaceRoutes = 'agentChannelWorkspaceRoutes',
@@ -172,6 +189,7 @@ export enum MutationKeys {
   syncLangfusePrompts = 'syncLangfusePrompts',
   createAgentApiKey = 'createAgentApiKey',
   deleteAgentApiKey = 'deleteAgentApiKey',
+  knowledgeImport = 'knowledgeImport',
   fileUpload = 'fileUpload',
   fileDelete = 'fileDelete',
   fileUsage = 'fileUsage',

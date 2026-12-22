@@ -68,6 +68,21 @@ describe('i18next translation tests', () => {
     expect(i18n.t('com_endpoint_default_with_num', { 0: 'Marie' })).toBe('par défaut : Marie');
   });
 
+  it('defaults to Bahasa Melayu and restores an explicit English choice', async () => {
+    expect(await initializeI18n()).toBe('ms');
+    expect(normalizeLocale('ms-MY')).toBe('ms');
+    expect(i18n.t('com_nav_lang_malay')).toBe('Bahasa Melayu');
+    expect(i18n.t('com_ai_operations')).toBe('Operasi');
+    expect(i18n.t('com_activity_page', { page: 2 })).toBe('Halaman 2');
+    localStorage.setItem('lang', JSON.stringify('en-US'));
+    try {
+      expect(await initializeI18n()).toBe('en');
+      expect(i18n.t('com_ai_operations')).toBe('Operations');
+    } finally {
+      localStorage.removeItem('lang');
+    }
+  });
+
   it('should normalize language selector values to locale files', () => {
     expect(normalizeLocale('en-US')).toBe('en');
     expect(normalizeLocale('de-DE')).toBe('de');

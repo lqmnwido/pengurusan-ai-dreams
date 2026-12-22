@@ -1,0 +1,25 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"officer" [label="Officer / researcher / portal\nvisitor", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"module" [label="Owning module interface and backend", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"draft" [label="M03 / M04 / M11\nStructured drafts and narratives", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"media" [label="M05 / M10\nOCR, HTR, transcription,\ndiarization", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"search" [label="M09 / M13 / M14\nPermitted search and grounded\nanswers", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"candidate" [label="M07 / M15 / M16 candidates\nImage checks / anomaly / drift", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"m16" [label="M16 administration\nConfigure / test / release / audit", fillcolor="#e6f1ff", color="#356593", shape=box];
+"review" [label="Evidence + human review / user\nfeedback", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"officer" -> "module" [label="", style=solid];
+"module" -> "draft" [label="", style=solid];
+"module" -> "media" [label="", style=solid];
+"module" -> "search" [label="", style=solid];
+"module" -> "candidate" [label="only approved scope", style=solid];
+"m16" -> "draft" [label="governs", style=dashed];
+"m16" -> "media" [label="governs", style=dashed];
+"m16" -> "search" [label="governs", style=dashed];
+"draft" -> "review" [label="", style=solid];
+"media" -> "review" [label="", style=solid];
+"search" -> "review" [label="", style=solid];
+"candidate" -> "review" [label="", style=solid];
+}

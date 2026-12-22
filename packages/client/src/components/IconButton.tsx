@@ -29,7 +29,7 @@ const iconButtonVariants: (props?: IconButtonVariantProps & ClassProp) => string
       variant: {
         default: 'bg-surface-secondary hover:bg-surface-hover hover:active:bg-surface-pressed',
         primary:
-          'bg-surface-inverted text-text-inverted hover:bg-surface-inverted-hover hover:active:bg-surface-inverted-pressed',
+          'bg-button-primary text-text-inverted hover:bg-button-primary-hover hover:active:bg-button-primary-hover',
         secondary:
           'border border-border-chrome bg-surface-secondary hover:bg-surface-hover hover:active:bg-surface-pressed',
         ghost: 'bg-transparent hover:bg-surface-hover hover:active:bg-surface-pressed',
@@ -40,7 +40,7 @@ const iconButtonVariants: (props?: IconButtonVariantProps & ClassProp) => string
           'bg-surface-destructive text-text-on-status hover:bg-surface-destructive-hover',
         /** The composer's submit slot: send, stop and the during-run send share it. */
         submit: cn(
-          'hover:bg-surface-inverted-hover hover:active:bg-surface-inverted-pressed',
+          'hover:bg-button-primary-hover hover:active:bg-button-primary-hover',
           composerSubmitClasses(),
         ),
       },

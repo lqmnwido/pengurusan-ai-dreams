@@ -1,0 +1,25 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"admin" [label="AI administrator / engineer", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"console" [label="LibreChat M16 console\nModels · Services · Tools · Audit", fillcolor="#e6f1ff", color="#356593", shape=box];
+"release" [label="Approved service release registry\nExact model + prompt + tool\nversions", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"consumer" [label="M03–M15 consuming module backend", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"gate" [label="AI service gateway\nApp + user + item authorization", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"agent" [label="LibreChat agent execution\nLLM/VLM interactive workflows", fillcolor="#e6f1ff", color="#356593", shape=box];
+"jobs" [label="Durable orchestration\nOCR / Whisper / diarization jobs", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"runtime" [label="External model runtimes\nSeparate CPU/GPU processes", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"business" [label="Original module\nHuman review + official records", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"admin" -> "console" [label="configure", style=solid];
+"console" -> "release" [label="test / approve / publish", style=solid];
+"consumer" -> "gate" [label="invoke approved service", style=solid];
+"release" -> "gate" [label="pinned release", style=solid];
+"gate" -> "agent" [label="interactive", style=solid];
+"gate" -> "jobs" [label="long-running", style=solid];
+"agent" -> "runtime" [label="approved endpoint", style=solid];
+"jobs" -> "runtime" [label="specialist API", style=solid];
+"agent" -> "business" [label="draft + evidence", style=solid];
+"jobs" -> "business" [label="artifacts + progress", style=solid];
+"business" -> "consumer" [label="review outcome", style=solid];
+}

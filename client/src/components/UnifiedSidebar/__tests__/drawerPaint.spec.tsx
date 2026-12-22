@@ -23,6 +23,7 @@ const mockSidebarState = { isSmallScreen: true, expanded: false, setExpanded: je
 jest.mock('@librechat/client', () => ({
   useMediaQuery: () => false,
   useRemScale: () => 1,
+  pxToRem: (value: number) => `${value / 16}rem`,
 }));
 
 jest.mock('~/hooks/Nav/useSidebarState', () => ({
@@ -71,11 +72,17 @@ jest.mock('../Sidebar', () => ({
   default: () => <div data-testid="desktop-sidebar" />,
 }));
 
+jest.mock('../Navigation', () => ({
+  __esModule: true,
+  default: () => <div data-testid="navigation" />,
+}));
+
 const drawerVisibility = (expanded: boolean, isSliding: boolean): string => {
+  mockSidebarState.isSmallScreen = true;
   mockSidebarState.expanded = expanded;
   const { unmount } = render(
     <MemoryRouter>
-      <UnifiedSidebar isSliding={isSliding} switchToHistory={true} />
+      <UnifiedSidebar isSliding={isSliding} />
     </MemoryRouter>,
   );
   const drawer = document.getElementById(MOBILE_DRAWER_ID);
@@ -102,4 +109,17 @@ describe('mobile drawer painting', () => {
   it('is painted while open', () => {
     expect(drawerVisibility(true, false)).toBe('');
   });
+});
+
+it('keeps the collapsed desktop icon rail visible and interactive', () => {
+  mockSidebarState.isSmallScreen = false;
+  mockSidebarState.expanded = false;
+  const { getByRole } = render(
+    <MemoryRouter>
+      <UnifiedSidebar />
+    </MemoryRouter>,
+  );
+  const sidebar = getByRole('complementary', { name: 'com_nav_control_panel' });
+  expect(sidebar).not.toHaveAttribute('inert');
+  expect(sidebar).toHaveStyle({ width: '3.25rem' });
 });

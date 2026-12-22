@@ -3,6 +3,7 @@ import { useSetAtom } from 'jotai';
 import { useSetRecoilState } from 'recoil';
 import * as Menu from '@ariakit/react/menu';
 import { GearIcon, Avatar } from '@librechat/client';
+import { SystemRoles } from 'librechat-data-provider';
 import {
   Archive,
   ChevronRight,
@@ -112,6 +113,14 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
   /** The collapsed rail opens the menu beside it, toward the content. */
   const railSide = inlineSide(useDirection(), 'end');
 
+  let roleLabel = user?.role ?? '';
+  if (user?.role === SystemRoles.ADMIN) {
+    roleLabel = user.pentadbiranRoleName || localize('com_ui_admin');
+    if (user.isSuperAdmin) roleLabel = localize('com_ui_superadmin');
+  } else if (user?.role === SystemRoles.USER) {
+    roleLabel = localize('com_ui_user');
+  }
+
   return (
     <Menu.MenuProvider placement={collapsed ? `${railSide}-end` : undefined}>
       <Menu.MenuButton
@@ -147,6 +156,13 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
       >
         <div className="text-text-secondary ms-3 me-2 py-2 text-sm" role="note">
           {user?.email ?? localize('com_nav_user')}
+          {user?.role && (
+            <div className="text-text-secondary mt-0.5 text-xs break-words">
+              {localize('com_ui_account_role', {
+                role: roleLabel,
+              })}
+            </div>
+          )}
         </div>
         <Menu.MenuSeparator className="bg-surface-hover -mx-1 my-1 h-px border-0" />
         <HelpSubmenu

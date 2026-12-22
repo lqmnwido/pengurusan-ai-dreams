@@ -1,0 +1,23 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"agent" [label="Agent / deterministic pipeline\nproposes tool call", fillcolor="#e6f1ff", color="#356593", shape=box];
+"binding" [label="Tool is bound to approved release?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"deny" [label="Deny + safe code + audit event", fillcolor="#ffeae3", color="#a95835", shape=box];
+"auth" [label="Validate actor/app/item rights\nResolve resource-specific\ncredential", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"args" [label="Validate bounded arguments\nHuman approval if required", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"execute" [label="Invoke fixed reviewed endpoint\nNo arbitrary URL / SQL / shell", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"result" [label="Validate/bound output\nTreat returned text as untrusted", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"audit" [label="Record event + span\nIDs/schema version/outcome; no\nsecrets", fillcolor="#ffeae3", color="#a95835", shape=box];
+"return" [label="Return safe evidence to permitted\nmodel/module", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"agent" -> "binding" [label="", style=solid];
+"binding" -> "deny" [label="no", style=solid];
+"binding" -> "auth" [label="yes", style=solid];
+"auth" -> "deny" [label="denied", style=solid];
+"auth" -> "args" [label="allowed", style=solid];
+"args" -> "execute" [label="valid/approved", style=solid];
+"execute" -> "result" [label="", style=solid];
+"result" -> "audit" [label="", style=solid];
+"audit" -> "return" [label="", style=solid];
+}

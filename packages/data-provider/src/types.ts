@@ -322,6 +322,8 @@ export type TUser = {
   name: string;
   avatar: string;
   role: string;
+  pentadbiranRoleName?: string | null;
+  isSuperAdmin?: boolean;
   provider: string;
   tenantId?: string;
   plugins?: string[];

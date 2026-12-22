@@ -6,4 +6,5 @@ export * from './callback';
 export * from './error';
 export * from './failure';
 export * from './tokens';
+export * from './password';
 export * from './validation';

@@ -4,6 +4,18 @@ import type { AppConfig } from '~/types';
 import { loadDefaultInterface, deriveSpecInterface } from './interface';
 
 describe('loadDefaultInterface', () => {
+  it.each([true, false, undefined])(
+    'preserves the API Services feature setting %s',
+    async (enabled) => {
+      const defaults = getConfigDefaults();
+      const loaded = await loadDefaultInterface({
+        config: { interface: { apiServices: enabled } },
+        configDefaults: defaults,
+      });
+      expect(loaded?.apiServices).toBe(enabled ?? defaults.interface.apiServices);
+    },
+  );
+
   it('uses the schema default for URL auto-submit when not configured', async () => {
     const interfaceConfig = await loadDefaultInterface({
       config: {},

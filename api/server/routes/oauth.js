@@ -11,16 +11,21 @@ const {
   requirePreAuthTenantContext,
   createOpenIDCallbackAuthenticator,
   createSetBalanceConfig,
+  createOpenIdPasswordLogin,
+  isEnabled,
 } = require('@librechat/api');
 const {
   checkDomainAllowed,
+  checkBan,
   loginLimiter,
   logHeaders,
   markOAuthNavigation,
+  requireSameOrigin,
 } = require('~/server/middleware');
 const { createOAuthHandler } = require('~/server/controllers/auth/oauth');
 const { findBalanceByUser, upsertBalanceFields } = require('~/models');
 const { getAppConfig } = require('~/server/services/Config');
+const { authenticateOpenIdPassword } = require('~/strategies/openidStrategy');
 
 const setBalanceConfig = createSetBalanceConfig({
   getAppConfig,
@@ -111,12 +116,31 @@ router.get(
 /**
  * OpenID Routes
  */
-router.get('/openid', requirePreAuthTenantContext, (req, res, next) => {
+router.get(['/openid', '/openid/keycloak'], requirePreAuthTenantContext, (req, res, next) => {
   return passport.authenticate('openid', {
     session: false,
     state: randomState(),
   })(req, res, next);
 });
+
+router.post(
+  '/openid/password',
+  requirePreAuthTenantContext,
+  requireSameOrigin,
+  checkBan,
+  createOpenIdPasswordLogin({
+    enabled: () =>
+      isEnabled(process.env.ALLOW_SOCIAL_LOGIN) &&
+      isEnabled(process.env.OPENID_PASSWORD_GRANT_ENABLED),
+    clientDomain: domains.client,
+    authenticate: authenticateOpenIdPassword,
+    logFailure: (metadata) =>
+      logger.warn(`[openid] Password grant sign-in failed ${JSON.stringify(metadata)}`),
+  }),
+  setBalanceConfig,
+  checkDomainAllowed,
+  oauthHandler,
+);
 
 router.get(
   '/openid/callback',

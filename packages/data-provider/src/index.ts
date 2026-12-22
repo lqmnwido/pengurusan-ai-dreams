@@ -3,6 +3,7 @@ export * from './azure';
 export * from './bedrock';
 export * from './balance';
 export * from './config';
+export * from './knowledge';
 export * from './clientLimits';
 export * from './footer';
 export * from './theme';
@@ -121,3 +122,18 @@ export * from './types/channelFeedback';
 export * from './types/channelRuns';
 
 export * from './codeSetup';
+export * from './activity';
+export * from './modelCapabilities';
+export * from './modelSettings';
+
+export * from './detection';
+
+export * from './metadata';
+export * from './playground';
+
+export * from './install';
+export * from './installation';
+
+export * from './services';
+
+export * from './admin';

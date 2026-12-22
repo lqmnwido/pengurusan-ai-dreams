@@ -23,6 +23,14 @@ import type {
   ResponseReviewDecisionReceipt,
 } from './types/responseReview';
 import type {
+  ActivityDashboard,
+  ActivityRange,
+  ActivityOverview,
+  ActivityMessage,
+  ActivityPage,
+  ActivityUser,
+} from './activity';
+import type {
   TTracePage,
   TTracePageParams,
   TTraceAvailability,
@@ -36,18 +44,33 @@ import type {
 } from './types/channelIdentity';
 import type { TInsightsAccessResponse, TInsightsParams, TInsightsResponse } from './types/insights';
 import type { ScheduleMCPConsentView, ConfirmScheduleMCPConsent } from './types/scheduleConsent';
+import type { AdminAiUserPage, AdminAiRolePage, AdminAiRoleAssignment } from './admin';
+import type { ModelMetadataRequest, ModelMetadataResponse } from './metadata';
 import type { CodeSetupAttempt, CodeSetupApprovalRequest } from './codeSetup';
+import type { ModelSettings, ModelSettingsWrite } from './modelSettings';
+import type { PlaygroundRequest, PlaygroundResult } from './playground';
+import type { KnowledgeImport, KnowledgeSource } from './knowledge';
+import type { ApiService, ApiServiceWrite } from './services';
 import type { TFileConfig } from './file-config';
 import type * as tl from './types/tools';
 import type * as t from './types';
+import {
+  modelSettingsSchema,
+  modelSettingsCapabilitiesSchema,
+  modelSettingsReceiptSchema,
+  ModelSettingsPartialError,
+} from './modelSettings';
 import {
   responseReviewDecisionReceiptSchema,
   responseCancelReceiptSchema,
 } from './types/responseReview';
 import { codeSetupAttemptSchema, codeSetupApprovalRequestSchema } from './codeSetup';
 import { TOOL_CALL_PREVIEWS_PARAM, TOOL_CALL_PREVIEWS_VERSION } from './previews';
+import { adminUserPageSchema, adminRolePageSchema } from './admin';
+import { modelMetadataResponseSchema } from './metadata';
 import * as permissions from './accessPermissions';
 import { setClientLimits } from './clientLimits';
+import { apiServiceSchema } from './services';
 import * as endpoints from './api-endpoints';
 import { uploadEventStream } from './upload';
 import * as mcp from './types/mcpServers';
@@ -63,6 +86,23 @@ import * as config from './config';
 import request from './request';
 import * as s from './schemas';
 import * as r from './roles';
+
+export async function getModelSettings(): Promise<ModelSettings> {
+  return modelSettingsSchema.parse(await request.get(endpoints.modelSettings()));
+}
+
+export async function getModelSettingsCapabilities(): Promise<string[]> {
+  return modelSettingsCapabilitiesSchema.parse(
+    await request.get(endpoints.modelSettingsCapabilities()),
+  ).capabilities;
+}
+
+export async function updateModelSettings(body: ModelSettingsWrite): Promise<void> {
+  const result = modelSettingsReceiptSchema.parse(
+    await request.post(endpoints.modelSettingsChanges(), body),
+  );
+  if (result.skipped.length || result.ignored?.length) throw new ModelSettingsPartialError();
+}
 
 export function listAgentChannels(agentId: string): Promise<AgentChannel[]> {
   return request.get(endpoints.agentChannels(agentId));
@@ -888,6 +928,12 @@ export const getToolCalls = (params: q.GetToolCallParams): Promise<q.ToolCallRes
 };
 
 /* Files */
+
+export const getKnowledgeSources = (): Promise<KnowledgeSource[]> =>
+  request.get(endpoints.knowledgeSources());
+
+export const importKnowledgeFile = (input: KnowledgeImport): Promise<f.TFileUpload> =>
+  request.post(endpoints.knowledgeImport(), input);
 
 export const getFiles = (params?: { limit?: number }): Promise<f.TFile[]> => {
   return request.get(
@@ -2234,4 +2280,76 @@ export function revokeScheduleMCPConsent(id: string, expectedRevision: string): 
   return request.deleteWithOptions(endpoints.scheduleMCPConsent(id), {
     data: { expectedRevision },
   });
+}
+
+export const getActivityUsers = (page: number): Promise<ActivityPage<ActivityUser>> =>
+  request.get(endpoints.adminActivity(page));
+
+export const getActivityOverview = (page: number, userId: string): Promise<ActivityOverview> =>
+  request.get(endpoints.adminActivity(page, userId));
+
+export const getActivityMessages = (
+  page: number,
+  userId: string,
+  conversationId: string,
+): Promise<ActivityPage<ActivityMessage>> =>
+  request.get(endpoints.adminActivity(page, userId, conversationId));
+
+export async function detectModelMetadata(
+  body: ModelMetadataRequest,
+): Promise<ModelMetadataResponse> {
+  return modelMetadataResponseSchema.parse(await request.post(endpoints.modelMetadata(), body));
+}
+
+export async function getApiServices(): Promise<ApiService[]> {
+  return apiServiceSchema.array().parse(await request.get(endpoints.apiServices()));
+}
+export async function saveApiService(id: string, body: ApiServiceWrite): Promise<ApiService> {
+  return apiServiceSchema.parse(await request.put(endpoints.apiService(id), body));
+}
+export async function publishApiService(
+  id: string,
+  revision: number,
+  publish: boolean,
+): Promise<ApiService> {
+  return apiServiceSchema.parse(
+    await request.post(`${endpoints.apiService(id)}/${publish ? 'publish' : 'unpublish'}`, {
+      revision,
+    }),
+  );
+}
+
+export const getActivityDashboard = (
+  page: number,
+  range: ActivityRange,
+): Promise<ActivityDashboard> =>
+  request.get(endpoints.activityDashboard(page, range.from, range.to));
+
+export async function testModel(
+  input: PlaygroundRequest,
+  signal: AbortSignal,
+): Promise<PlaygroundResult> {
+  return request.post(endpoints.playground(), input, { signal });
+}
+
+export async function testAgent(
+  agentId: string,
+  prompt: string,
+  signal: AbortSignal,
+): Promise<PlaygroundResult> {
+  return request.post(endpoints.agentPlayground(agentId), { prompt }, { signal });
+}
+
+export async function getAdminAiUsers(offset: number): Promise<AdminAiUserPage> {
+  return adminUserPageSchema.parse(await request.get(endpoints.adminAiUsers(offset)));
+}
+export async function getAdminAiRoles(offset: number): Promise<AdminAiRolePage> {
+  return adminRolePageSchema.parse(await request.get(endpoints.adminAiRoles(offset)));
+}
+export async function assignAdminAiRole(input: AdminAiRoleAssignment): Promise<void> {
+  if (input.role === 'USER') {
+    await request.delete(endpoints.adminAiRoleMembers(input.previousRole, input.userId));
+    return;
+  }
+  await request.post(endpoints.adminAiRoleMembers(input.role), { userId: input.userId });
 }

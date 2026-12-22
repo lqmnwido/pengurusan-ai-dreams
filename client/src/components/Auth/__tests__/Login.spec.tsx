@@ -252,3 +252,70 @@ describe('OAuth rejection redirects', () => {
     },
   );
 });
+
+describe('local account fallback alongside Keycloak', () => {
+  const dualLoginConfig = {
+    ...mockStartupConfig,
+    data: {
+      ...mockStartupConfig.data,
+      openidPasswordLoginEnabled: true,
+      openidKeycloakLoginEnabled: true,
+      registrationEnabled: false,
+    },
+  };
+
+  test('shows one login form at a time and switches back to Keycloak', async () => {
+    const user = userEvent.setup();
+    const { getByRole, getByLabelText, queryByLabelText } = setup({
+      useGetStartupConfigReturnValue: dualLoginConfig,
+    });
+    expect(getByLabelText('Username')).toBeInTheDocument();
+    expect(queryByLabelText('Email')).not.toBeInTheDocument();
+    await user.click(getByRole('button', { name: 'LibreChat account' }));
+    expect(getByRole('button', { name: 'LibreChat account' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(getByLabelText('Email')).toBeInTheDocument();
+    expect(queryByLabelText('Username')).not.toBeInTheDocument();
+    await user.click(getByRole('button', { name: /^Keycloak$/ }));
+    expect(getByLabelText('Username')).toBeInTheDocument();
+    expect(queryByLabelText('Email')).not.toBeInTheDocument();
+  });
+
+  test('submits the selected local account through the existing login mutation', async () => {
+    const user = userEvent.setup();
+    const mutate = jest.fn();
+    const { getByRole, getByLabelText, getByTestId } = setup({
+      useGetStartupConfigReturnValue: dualLoginConfig,
+      useLoginUserReturnValue: {
+        isLoading: false,
+        isError: false,
+        mutate,
+        data: {},
+        isSuccess: false,
+      },
+    });
+    await user.click(getByRole('button', { name: 'LibreChat account' }));
+    await user.type(getByLabelText('Email'), 'local@example.com');
+    await user.type(getByLabelText('Password'), 'local-password');
+    await user.click(getByTestId('login-button'));
+    await waitFor(() =>
+      expect(mutate).toHaveBeenCalledWith({
+        email: 'local@example.com',
+        password: 'local-password',
+      }),
+    );
+  });
+
+  test('keeps local login hidden when the server disables it', () => {
+    const { queryByRole, getByLabelText } = setup({
+      useGetStartupConfigReturnValue: {
+        ...dualLoginConfig,
+        data: { ...dualLoginConfig.data, emailLoginEnabled: false },
+      },
+    });
+    expect(queryByRole('button', { name: 'LibreChat account' })).not.toBeInTheDocument();
+    expect(getByLabelText('Username')).toBeInTheDocument();
+  });
+});

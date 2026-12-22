@@ -385,6 +385,24 @@ describe('setupOpenId', () => {
   describe('authorizationRequestParams', () => {
     const getLoginStrategy = () => require('openid-client/passport').__getStrategyByName('openid');
 
+    it('selects the configured Keycloak identity provider', () => {
+      const env = jest.replaceProperty(process, 'env', {
+        ...process.env,
+        OPENID_KEYCLOAK_IDP_HINT: 'mydigitalid',
+      });
+      try {
+        const params = getLoginStrategy().authorizationRequestParams({}, {});
+        expect(params.get('kc_idp_hint')).toBe('mydigitalid');
+        const keycloak = getLoginStrategy().authorizationRequestParams(
+          { path: '/openid/keycloak' },
+          {},
+        );
+        expect(keycloak.get('kc_idp_hint')).toBe('');
+      } finally {
+        env.restore();
+      }
+    });
+
     it('adds a single OpenID audience to authorization requests', () => {
       process.env.OPENID_AUDIENCE = 'librechat';
 

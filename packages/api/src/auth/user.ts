@@ -18,6 +18,8 @@ export const PUBLIC_USER_RESPONSE_FIELDS = [
   'avatar',
   'provider',
   'role',
+  'pentadbiranRoleName',
+  'isSuperAdmin',
   'plugins',
   'twoFactorEnabled',
   'termsAccepted',

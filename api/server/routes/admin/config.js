@@ -2,6 +2,9 @@ const express = require('express');
 const {
   rejectUnsafeConfigKeys,
   createAdminConfigHandlers,
+  createModelDetectionHandlers,
+  createModelInstallHandlers,
+  isAuditFailClosed,
   allowBeforeTermsAcceptance,
   createAdminConfigReadHandlers,
   createAdminConfigCatalogHandlers,
@@ -57,6 +60,20 @@ const handlers = createAdminConfigHandlers({
   rederiveEndpoints,
 });
 
+const installHandlers = createModelInstallHandlers({
+  getAppConfig,
+  hasCapability,
+  fetchImpl: globalThis.fetch,
+  recordAuditEntry: db.recordAuditEntry,
+  auditFailClosed: isAuditFailClosed(),
+});
+
+const detectionHandlers = createModelDetectionHandlers({
+  getAppConfig,
+  hasCapability,
+  fetchImpl: globalThis.fetch,
+});
+
 const readHandlers = createAdminConfigReadHandlers({
   findConfigByPrincipal: db.findConfigByPrincipal,
   hasAnyConfigReadAccess,
@@ -89,6 +106,8 @@ const catalogHandlers = createAdminConfigCatalogHandlers({
 /** Config reads and writes stay open to an admin who has not accepted the terms. */
 router.use(allowBeforeTermsAcceptance, requireJwtAuth, requireAdminAccess, rejectUnsafeConfigKeys);
 
+router.post('/models/detect', detectionHandlers.detect);
+router.post('/models/install', installHandlers.install);
 router.get('/', handlers.listConfigs);
 router.get('/meta', handlers.getConfigMeta);
 router.get('/base', handlers.getBaseConfig);

@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"ui" [label="LibreChat console\nModels / Services / Tools / Audit", fillcolor="#e6f1ff", color="#356593", shape=box];
+"api" [label="TypeScript management API\nCapabilities + validation +\napprovals", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"config" [label="Existing config store / YAML layers\nEndpoint + speech + MCP\nconfiguration", fillcolor="#e6f1ff", color="#356593", shape=box];
+"registry" [label="Proposed model registry + releases\nExact revisions and allowed\ncapabilities", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"secrets" [label="Managed credential references", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"controller" [label="Restricted runtime controller\nDesired / observed state;\ndeploy/drain", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"chat" [label="Chat-compatible gateway / adapter", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"vl" [label="vLLM model servers\nQwen/Qwen3-32B\nQwen/Qwen2.5-VL-7B-Instruct", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"speech" [label="Speech worker / compatible adapter\nopenai/whisper-large-v3\npyannote/speaker-diarization-commun\nity-1", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"ocr" [label="Document worker\nPP-OCRv5 detector/Latin recognizer\nmicrosoft/trocr-base-handwritten", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"retrieval" [label="Retrieval worker\nBAAI/bge-m3\nBAAI/bge-reranker-v2-m3", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"tts" [label="Optional speech synthesis worker\nfacebook/mms-tts-zlm / mms-tts-eng", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"pool" [label="Approved runtime fleet\nTyped task routing + observed\nreadiness", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"ui" -> "api" [label="", style=solid];
+"api" -> "config" [label="reuse compatible settings", style=solid];
+"api" -> "registry" [label="new specialist metadata", style=solid];
+"api" -> "controller" [label="approved lifecycle command", style=solid];
+"registry" -> "chat" [label="routing policy", style=solid];
+"secrets" -> "chat" [label="resource-scoped credentials", style=dashed];
+"controller" -> "pool" [label="deploy / drain / observe", style=solid];
+"chat" -> "pool" [label="task-specific inference APIs", style=solid];
+"pool" -> "vl" [label="chat / vision", style=solid];
+"pool" -> "speech" [label="speech / jobs", style=solid];
+"pool" -> "ocr" [label="documents", style=solid];
+"pool" -> "retrieval" [label="retrieval", style=solid];
+"pool" -> "tts" [label="optional audio", style=solid];
+}

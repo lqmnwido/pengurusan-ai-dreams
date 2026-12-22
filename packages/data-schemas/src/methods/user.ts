@@ -1,5 +1,5 @@
 import mongoose, { FilterQuery } from 'mongoose';
-import { AUTH_USER_DOC_MAX_AGE_MS } from 'librechat-data-provider';
+import { AUTH_USER_DOC_MAX_AGE_MS, SystemRoles } from 'librechat-data-provider';
 import type {
   ChannelStorageConfig,
   BalanceRefillMode,
@@ -59,6 +59,12 @@ export function createUserMethods(
   mongoose: typeof import('mongoose'),
   deps: UserMethodDeps = {},
 ): {
+  promoteConfiguredAdmin: (identity: {
+    userId: string;
+    email: string;
+    expectedRole: string;
+    tenantId?: string;
+  }) => Promise<{ id: string; role: string } | null>;
   findScheduleOwner: (
     userId: string,
   ) => Promise<{ _id: string; tenantId?: string; role?: string; termsAccepted?: boolean } | null>;
@@ -1163,6 +1169,37 @@ export function createUserMethods(
     return updated;
   }
 
+  /** Returns null if the verified account changed or is being deleted. */
+  async function promoteConfiguredAdmin(identity: {
+    userId: string;
+    email: string;
+    expectedRole: string;
+    tenantId?: string;
+  }): Promise<{ id: string; role: string } | null> {
+    const User = mongoose.models.User;
+    const filter = {
+      _id: identity.userId,
+      email: identity.email,
+      emailVerified: true,
+      tenantId: identity.tenantId ?? null,
+      agentTriggerDeletionStartedAt: null,
+    };
+    const updated = await User.findOneAndUpdate(
+      { ...filter, role: identity.expectedRole },
+      { $set: { role: SystemRoles.ADMIN } },
+      { new: true, projection: { _id: 1, role: 1 }, runValidators: true },
+    ).lean<IUser>();
+    if (updated) {
+      await invalidateAuthUserDocCache(identity.userId);
+      return { id: updated._id.toString(), role: SystemRoles.ADMIN };
+    }
+    // Another authenticated request may already have promoted the same account.
+    const current = await User.findOne({ ...filter, role: SystemRoles.ADMIN })
+      .select('_id role')
+      .lean<IUser>();
+    return current ? { id: current._id.toString(), role: SystemRoles.ADMIN } : null;
+  }
+
   async function findScheduleOwner(
     userId: string,
   ): Promise<{ _id: string; tenantId?: string; role?: string; termsAccepted?: boolean } | null> {
@@ -1180,6 +1217,7 @@ export function createUserMethods(
   }
 
   return {
+    promoteConfiguredAdmin,
     findScheduleOwner,
     findUser,
     findUsers,

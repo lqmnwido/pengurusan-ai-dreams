@@ -1,0 +1,18 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"p0" [label="P0 · Inventory and foundations\nReuse config/MCP/actions/audit\ncontracts", fillcolor="#e6f1ff", color="#356593", shape=box];
+"p1" [label="P1 · Model registry + runtime\nadapter\nExact LLM/VLM/speech endpoint tests", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"p2" [label="P2 · Approved tools + app/service\ngrants\nOne real read-only consumer\nintegration", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"p3" [label="P3 · Durable media/document jobs\nWhisper + diarization + review", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"p4" [label="P4 · Audit coverage + outbox +\ncheckpoints\nFailure/recovery evidence", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"p5" [label="P5 · Expand accepted module use\ncases\nMeasured quality, cost and rollout", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"p0" -> "p1" [label="", style=solid];
+"p1" -> "p2" [label="", style=solid];
+"p2" -> "p3" [label="", style=solid];
+"p0" -> "p4" [label="audit design begins immediately", style=solid];
+"p4" -> "p2" [label="critical events before pilot acceptance", style=solid];
+"p3" -> "p5" [label="", style=solid];
+"p4" -> "p5" [label="", style=solid];
+}

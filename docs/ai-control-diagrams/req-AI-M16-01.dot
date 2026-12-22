@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"actor" [label="AI administrator maintains approved\nmodel/provider/service\nconfiguration.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"auth" [label="Authenticate app/actor\nAuthorize service + source + data\nclass", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"step0" [label="Load current version", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step1" [label="edit allowlisted fields", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step2" [label="schema/policy validation", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step3" [label="connection test with safe metadata", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step4" [label="approve/activate", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step5" [label="verify/rollback.", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"output" [label="Versioned output / artifact /\nreview event\nOfficial record remains with module", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"failure" [label="Denied / failed / partial /\ncancelled\nSafe code; manual review or\neligible retry", fillcolor="#ffeae3", color="#a95835", shape=box];
+"model0" [label="No AI model — deterministic\nworkflow / human action", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"tools" [label="TOOLS\nConfiguration registry; endpoint\nhealth adapters; secret references;\nrelease service", fillcolor="#e6f1ff", color="#356593", shape=box];
+"review" [label="REVIEW / ACCEPTANCE\nShow live vs restart-required\nstate; no secret values in prompts,\nlogs or exported traces.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"actor" -> "auth" [label="", style=solid];
+"auth" -> "step0" [label="", style=solid];
+"step0" -> "step1" [label="", style=solid];
+"step1" -> "step2" [label="", style=solid];
+"step2" -> "step3" [label="", style=solid];
+"step3" -> "step4" [label="", style=solid];
+"step4" -> "step5" [label="", style=solid];
+"step5" -> "output" [label="", style=solid];
+"auth" -> "failure" [label="denied", style=solid];
+"step4" -> "failure" [label="failure / insufficient evidence", style=solid];
+"model0" -> "auth" [label="deterministic workflow", style=dashed];
+"step1" -> "tools" [label="runtime capability", style=dashed];
+"output" -> "review" [label="verify before official use", style=solid];
+}

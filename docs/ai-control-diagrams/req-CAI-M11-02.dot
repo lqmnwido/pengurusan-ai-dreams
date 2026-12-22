@@ -1,0 +1,29 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"actor" [label="Exhibition preparer drafts concise\ncaptions for selected archival\nobjects.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"auth" [label="Authenticate app/actor\nAuthorize service + source + data\nclass", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"step0" [label="Load verified object metadata", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step1" [label="apply caption style/length", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step2" [label="draft with references", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step3" [label="verify dates/names/rights labels", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"step4" [label="preparer edits.", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"output" [label="Versioned output / artifact /\nreview event\nOfficial record remains with module", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"failure" [label="Denied / failed / partial /\ncancelled\nSafe code; manual review or\neligible retry", fillcolor="#ffeae3", color="#a95835", shape=box];
+"model0" [label="Qwen/Qwen3-32B", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"tools" [label="TOOLS\nObject metadata API; caption\ntemplate; fact validator; review UI", fillcolor="#e6f1ff", color="#356593", shape=box];
+"review" [label="REVIEW / ACCEPTANCE\nNo invented historical details;\npreserve approved attribution and\nrights wording.", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"actor" -> "auth" [label="", style=solid];
+"auth" -> "step0" [label="", style=solid];
+"step0" -> "step1" [label="", style=solid];
+"step1" -> "step2" [label="", style=solid];
+"step2" -> "step3" [label="", style=solid];
+"step3" -> "step4" [label="", style=solid];
+"step4" -> "output" [label="", style=solid];
+"auth" -> "failure" [label="denied", style=solid];
+"step3" -> "failure" [label="failure / insufficient evidence", style=solid];
+"step2" -> "model0" [label="model dependency", style=dashed];
+"step1" -> "tools" [label="runtime capability", style=dashed];
+"output" -> "review" [label="verify before official use", style=solid];
+}

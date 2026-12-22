@@ -1,3 +1,4 @@
+const { router: agentServices } = require('./agent-services');
 const accessPermissions = require('./accessPermissions');
 const assistants = require('./assistants');
 const categories = require('./categories');
@@ -11,6 +12,7 @@ const adminGroups = require('./admin/groups');
 const adminRoles = require('./admin/roles');
 const adminSkills = require('./admin/skills');
 const adminUsers = require('./admin/users');
+const adminActivity = require('./admin/activity');
 const adminAuditLog = require('./admin/audit');
 const endpoints = require('./endpoints');
 const staticRoute = require('./static');
@@ -47,6 +49,7 @@ const rum = require('./rum');
 const insights = require('./insights');
 
 module.exports = {
+  agentServices,
   pullRequests,
   insights,
   rum,
@@ -62,6 +65,7 @@ module.exports = {
   adminRoles,
   adminSkills,
   adminUsers,
+  adminActivity,
   adminAuditLog,
   keys,
   apiKeys,

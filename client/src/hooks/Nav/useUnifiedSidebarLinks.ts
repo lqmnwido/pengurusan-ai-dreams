@@ -1,17 +1,28 @@
 import { useMemo } from 'react';
 import { useRecoilValue } from 'recoil';
-import { BarChart3, MessagesSquare } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUserKeyQuery } from 'librechat-data-provider/react-query';
-import { getConfigDefaults, getEndpointField } from 'librechat-data-provider';
+import { BarChart3, BookOpen, MessagesSquare, Shield, Users } from 'lucide-react';
+import {
+  getConfigDefaults,
+  getEndpointField,
+  PermissionTypes,
+  Permissions,
+  SystemRoles,
+} from 'librechat-data-provider';
 import type { TEndpointsConfig } from 'librechat-data-provider';
 import type { NavLink } from '~/common';
 import { useGetEndpointsQuery, useGetStartupConfig, useInsightsAccessQuery } from '~/data-provider';
 import ConversationsSection from '~/components/UnifiedSidebar/ConversationsSection';
 import useSideNavLinks from '~/hooks/Nav/useSideNavLinks';
+import { useAuthContext, useHasAccess } from '~/hooks';
+import { lazyWithRecovery } from '~/lib/assets/lazy';
 import { getRoutePanelLinks } from './routePanels';
-import { useAuthContext } from '~/hooks';
 import store from '~/store';
+
+const UserRoles = lazyWithRecovery(() => import('~/components/AI/Users'));
+
+const KnowledgePanel = lazyWithRecovery(() => import('~/components/Knowledge/Panel'));
 
 const defaultInterface = getConfigDefaults().interface;
 
@@ -29,6 +40,13 @@ export default function useUnifiedSidebarLinks() {
     () => startupConfig?.interface ?? defaultInterface,
     [startupConfig],
   );
+  const canUseFileSearch = useHasAccess({
+    permissionType: PermissionTypes.FILE_SEARCH,
+    permission: Permissions.USE,
+  });
+  const showActivity =
+    user?.role === SystemRoles.ADMIN && startupConfig?.userActivityEnabled === true;
+  const knowledgeBaseEnabled = startupConfig?.knowledgeBaseEnabled === true && canUseFileSearch;
   const insightsFeatureEnabled = startupConfig?.insightsEnabled === true;
   const isInsightsRoute = location.pathname.startsWith('/insights');
   const { data: insightsAccess, isLoading: isInsightsAccessLoading } = useInsightsAccessQuery(
@@ -77,11 +95,37 @@ export default function useUnifiedSidebarLinks() {
       Component: ConversationsSection,
     };
 
+    const baseLinks = [conversationLink, ...sideNavLinks];
+    if (showActivity) {
+      baseLinks.push({
+        title: 'com_activity_title',
+        icon: Shield,
+        id: 'admin-activity',
+        onClick: () => navigate('/admin/activity'),
+      });
+    }
+    if (user?.role === SystemRoles.ADMIN) {
+      baseLinks.push({
+        title: 'com_ai_admin_title',
+        icon: Users,
+        id: 'user-roles',
+        Component: UserRoles,
+      });
+    }
+    if (knowledgeBaseEnabled) {
+      baseLinks.splice(1, 0, {
+        title: 'com_ui_knowledge_base',
+        icon: BookOpen,
+        id: 'knowledge-base',
+        Component: KnowledgePanel,
+      });
+    }
+
     if (
       !insightsFeatureEnabled ||
       (!isInsightsRoute && !isInsightsAccessLoading && insightsAccess?.access !== true)
     ) {
-      return [conversationLink, ...sideNavLinks];
+      return baseLinks;
     }
 
     const insightsLink: NavLink = {
@@ -96,19 +140,20 @@ export default function useUnifiedSidebarLinks() {
         }
       },
     };
-    const mcpIndex = sideNavLinks.findIndex((link) => link.id === 'mcp-builder');
-    const nextLinks = [...sideNavLinks];
-    nextLinks.splice(mcpIndex >= 0 ? mcpIndex + 1 : nextLinks.length, 0, insightsLink);
-
-    return [conversationLink, ...nextLinks];
+    const mcpIndex = baseLinks.findIndex((link) => link.id === 'mcp-builder');
+    baseLinks.splice(mcpIndex >= 0 ? mcpIndex + 1 : baseLinks.length, 0, insightsLink);
+    return baseLinks;
   }, [
     insightsAccess?.access,
     insightsFeatureEnabled,
     isInsightsAccessLoading,
     isInsightsRoute,
+    showActivity,
     location.pathname,
+    knowledgeBaseEnabled,
     navigate,
     sideNavLinks,
+    user?.role,
   ]);
 
   return links;

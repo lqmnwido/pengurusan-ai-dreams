@@ -2765,3 +2765,28 @@ describe('createRolePermissionsUpdateHandler', () => {
     expect(status).toHaveBeenCalledWith(404);
   });
 });
+
+it.each(['assign', 'remove'])(
+  'protects the configured verified administrator from role %s',
+  async (operation) => {
+    const deps = createDeps({
+      configuredAdminEmail: 'owner@example.com',
+      getRoleByName: jest.fn().mockResolvedValue(mockRole()),
+      findUser: jest
+        .fn()
+        .mockResolvedValue(
+          mockUser({ role: 'ADMIN', email: 'owner@example.com', emailVerified: true }),
+        ),
+    });
+    const { req, res, status, json } = createReqRes({
+      params: { name: operation === 'assign' ? 'editor' : 'ADMIN', userId: validUserId },
+      body: { userId: validUserId },
+    });
+    const handlers = createAdminRolesHandlers(deps);
+    if (operation === 'assign') await handlers.addRoleMember(req, res);
+    else await handlers.removeRoleMember(req, res);
+    expect(status).toHaveBeenCalledWith(403);
+    expect(json).toHaveBeenCalledWith({ code: 'ADMIN_AI_PROTECTED' });
+    expect(deps.updateUser).not.toHaveBeenCalled();
+  },
+);

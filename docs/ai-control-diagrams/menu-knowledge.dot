@@ -1,0 +1,12 @@
+digraph G {
+graph [rankdir=LR, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"0" [label="Data curator", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"1" [label="Owned source + ACL + classification\n+ version", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"2" [label="Parse → validate → embed/index →\nevaluate", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"3" [label="Activate approved index snapshot", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"0" -> "1" [label="", style=solid];
+"1" -> "2" [label="", style=solid];
+"2" -> "3" [label="", style=solid];
+}

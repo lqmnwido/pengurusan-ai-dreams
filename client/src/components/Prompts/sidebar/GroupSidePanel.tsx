@@ -37,7 +37,10 @@ export default function GroupSidePanel({
   const sidebarExpanded = useRecoilValue(store.sidebarExpanded);
   /** Mirrors UnifiedSidebar's panelExpanded: the insights route collapses the
    * panel while the atom stays true, so visibility is atom AND route */
-  const panelVisible = sidebarExpanded && !location.pathname.startsWith('/insights');
+  const panelVisible =
+    location.pathname === '/control/prompts' ||
+    location.pathname.startsWith('/ai/prompts') ||
+    (sidebarExpanded && !location.pathname.startsWith('/insights'));
 
   /** The panel stays mounted while hidden, so only a visible panel releases
    * its catalog ahead of the background warmup schedule */
@@ -51,7 +54,7 @@ export default function GroupSidePanel({
     nextCursor: context?.nextCursor,
     isFetchingNext: context?.isFetchingNextPage ?? false,
     fetchNextPage: context?.fetchNextPage,
-    enabled: sidebarExpanded,
+    enabled: panelVisible,
   });
 
   if (!context) {

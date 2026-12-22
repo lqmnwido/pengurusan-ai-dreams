@@ -73,6 +73,7 @@ const userSchema: Schema<IUser> = new Schema<IUser>(
       type: String,
       default: SystemRoles.USER,
     },
+    pentadbiranRoleName: { type: String, maxlength: 200 },
     googleId: {
       type: String,
     },

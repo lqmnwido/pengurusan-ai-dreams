@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB, bgcolor="transparent", pad="0.22", nodesep="0.35", ranksep="0.5", fontname="DejaVu Sans", fontsize=12, compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.13", penwidth=1.3];
+edge [fontname="DejaVu Sans", fontsize=9, color="#546d7b", arrowsize=0.7];
+"suspend" [label="Authorized operator suspends model\nbinding", fillcolor="#edf1f4", color="#526673", shape=ellipse];
+"routing" [label="Gateway stops accepting NEW work\nServer-side state enforced", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"jobs" [label="List in-flight pinned jobs /\nstreams", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"policy" [label="Drain or explicitly cancel?", fillcolor="#fff4d6", color="#957128", shape=diamond];
+"finish" [label="Wait for bounded completion\nDo not switch model mid-job", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"cancel" [label="Cancel with artifacts / stage\nstatus\nRespect adapter cancellation\nsupport", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"stop" [label="Controller stops/replaces runtime\nObserved state reported to console", fillcolor="#eeeaff", color="#6a51a3", shape=box];
+"rollback" [label="Approved prior runtime/release\nready\nRebind new requests only", fillcolor="#e8f5ed", color="#26734d", shape=box];
+"suspend" -> "routing" [label="", style=solid];
+"routing" -> "jobs" [label="", style=solid];
+"jobs" -> "policy" [label="", style=solid];
+"policy" -> "finish" [label="drain", style=solid];
+"policy" -> "cancel" [label="explicit cancellation", style=solid];
+"finish" -> "stop" [label="", style=solid];
+"cancel" -> "stop" [label="", style=solid];
+"stop" -> "rollback" [label="if recovery/rollback approved", style=solid];
+}

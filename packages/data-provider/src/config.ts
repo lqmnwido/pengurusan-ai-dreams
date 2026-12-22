@@ -40,6 +40,11 @@ import {
   scheduledMCPResourceBindingSchema,
   scheduledMCPReadOnlyPolicySchema,
 } from './types/scheduleConsent';
+import { modelCapabilitySchema, modelConnectionSchema } from './modelCapabilities';
+import { modelDetectionConfigSchema } from './metadata';
+import { playgroundConfigSchema } from './playground';
+import { modelInstallConfigSchema } from './install';
+import { knowledgeBaseSchema } from './knowledge';
 import { partialWithoutDefaults } from './zod';
 
 export const tenantIdSchema = z
@@ -2585,8 +2590,14 @@ export const endpointSchema = baseEndpointSchema.merge(
      * reads can show which key is configured without returning the secret. */
     apiKeyPreview: z.string().optional(),
     baseURL: z.string(),
+    /** Administration metadata; a connection does not install or start its runtime. */
+    modelConnection: modelConnectionSchema.optional(),
+    /** Explicit capabilities by exact API model ID; omission preserves existing behavior. */
+    modelCapabilities: z.record(z.string(), z.array(modelCapabilitySchema).min(1)).optional(),
     models: z.object({
       default: z.array(modelItemSchema).min(1),
+      disabled: z.array(z.string()).optional(),
+      removed: z.array(z.string()).optional(),
       fetch: z.boolean().optional(),
       userIdQuery: z.boolean().optional(),
     }),
@@ -3616,6 +3627,7 @@ export const interfaceSchema = z
         pollIntervalMs: 30_000,
         focusedRefreshMs: 300_000,
       }),
+    apiServices: z.boolean().optional().default(false),
     schedules: z
       .union([
         z.boolean(),
@@ -4037,6 +4049,9 @@ export type TStartupConfig = {
   conversationListLimits?: TConversationListConfig;
   openidLabel: string;
   openidImageUrl: string;
+  openidLogoOnly?: boolean;
+  openidPasswordLoginEnabled?: boolean;
+  openidKeycloakLoginEnabled?: boolean;
   openidAutoRedirect: boolean;
   samlLabel: string;
   samlImageUrl: string;
@@ -4122,6 +4137,9 @@ export type TStartupConfig = {
     buildDate?: string | null;
   };
   fileUploadSseEnabled?: boolean;
+  knowledgeBaseEnabled?: boolean;
+  userActivityEnabled?: boolean;
+  activityDashboardDays?: number;
   endpointsDropParamsMap?: EndpointsDropParamsMap;
 };
 
@@ -4947,6 +4965,9 @@ export const configSchema = z.object({
     .object({
       allowedDomains: z.array(z.string()).optional(),
       allowedAddresses: allowedAddressesSchema,
+      /** Read-only model-server metadata discovery used by the model manager. */
+      modelDetection: modelDetectionConfigSchema.optional(),
+      modelInstall: modelInstallConfigSchema.optional(),
       /** How long a failed OAuth reconnection is remembered before its attempt count resets.
        * Defaults to 24 hours. */
       oauthFailureRetentionMs: z
@@ -5017,6 +5038,13 @@ export const configSchema = z.object({
   turnstile: turnstileSchema.optional(),
   /** Maximum rows an explicitly limited GET /files request may return. */
   fileListLimit: z.number().int().positive().default(100),
+  knowledgeBase: knowledgeBaseSchema.optional(),
+  userActivity: z
+    .object({
+      enabled: z.boolean().default(false),
+      maxDashboardDays: z.number().int().min(30).max(366).optional(),
+    })
+    .optional(),
   fileStrategy: fileStorageSchema.default(FileSources.local),
   fileStrategies: fileStrategiesSchema,
   cloudfront: cloudfrontConfigSchema,
@@ -5024,6 +5052,9 @@ export const configSchema = z.object({
     .object({
       allowedDomains: z.array(z.string()).optional(),
       allowedAddresses: allowedAddressesSchema,
+      /** Read-only model-server metadata discovery used by the model manager. */
+      modelDetection: modelDetectionConfigSchema.optional(),
+      modelInstall: modelInstallConfigSchema.optional(),
     })
     .optional(),
   registration: z
@@ -5034,6 +5065,9 @@ export const configSchema = z.object({
       oauthStateTtlMs: z.number().int().min(60_000).max(3_600_000).optional(),
       /** OpenID discovery retries; an unset field falls back to its `OPENID_DISCOVERY_RETRY_*` env var, then the schema default. */
       openidDiscovery: partialWithoutDefaults(openIdDiscoverySchema).optional(),
+      pentadbiran: z
+        .object({ baseUrl: z.string().url(), adminRoleId: z.string().trim().min(1) })
+        .optional(),
     })
     .default({ socialLogins: defaultSocialLogins }),
   /** Changing the registered email address. An unset field falls back to its env var, then the
@@ -5088,6 +5122,10 @@ export const configSchema = z.object({
   endpoints: z
     .object({
       allowedAddresses: allowedAddressesSchema,
+      playground: playgroundConfigSchema.optional(),
+      /** Read-only model-server metadata discovery used by the model manager. */
+      modelDetection: modelDetectionConfigSchema.optional(),
+      modelInstall: modelInstallConfigSchema.optional(),
       /**
        * Milliseconds the admin config catalog (`GET /api/admin/config/catalog`) reuses a scope's
        * model lists while its endpoint config is unchanged, up to one hour; `0` resolves them on
@@ -5810,6 +5848,8 @@ export enum ErrorTypes {
    * Generic Authentication failure
    */
   AUTH_FAILED = 'auth_failed',
+  AUTH_INVALID_CREDENTIALS = 'auth_invalid_credentials',
+  AUTH_ACCOUNT_ACTION_REQUIRED = 'auth_account_action_required',
   /**
    * Authentication rejected by a rate limiter
    */

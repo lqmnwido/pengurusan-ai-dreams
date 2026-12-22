@@ -13,7 +13,8 @@ type SpanAttributes = Parameters<
   NonNullable<RumOtelWebExporterOptions['onAttributesSerializing']>
 >[0];
 
-const AUTH_ROUTE = /\/(?:login|register|forgot-password|reset-password|verify|oauth)(?:\/|$)/i;
+const PRIVATE_ROUTE =
+  /\/(?:login|register|forgot-password|reset-password|verify|oauth|ai\/testing)(?:\/|$)/i;
 const URL_ATTRIBUTE =
   /^(?:data-)?(?:href|src|url|uri|action|formaction|poster|cite|background|data|xlink:href)$/i;
 const URL_SPAN_ATTRIBUTE = /url|uri|href|referr?er|^http\.target$|location/i;
@@ -21,6 +22,8 @@ const HEADER_SPAN_ATTRIBUTE = /^http\.(?:request|response)\.header\.(.+)$/i;
 const CREDENTIAL_HEADER = /authorization|cookie|apikey|token|signature/i;
 const BODY_SPAN_ATTRIBUTE = /^http\.(?:request|response)\.body$/i;
 const CREDENTIAL_ROUTES = [
+  /\/api\/models\/test(?:\/|$)/i,
+  /\/oauth\/openid\/password\/?$/i,
   /\/oauth\/(?:google|facebook|openid|github|discord|apple|saml)(?:\/callback)?\/?$/i,
   /\/api\/(?:auth|keys|api-keys)(?:\/|$)/i,
   /\/api\/user\/(?:verify|email)(?:\/|$)/i,
@@ -62,7 +65,7 @@ export function isCredentialRequest(attributes: SpanAttributes): boolean {
 
 export function isReplayRouteAllowed(pathname: string): boolean {
   try {
-    return pathname !== '/' && !AUTH_ROUTE.test(decodeURI(pathname));
+    return pathname !== '/' && !PRIVATE_ROUTE.test(decodeURI(pathname));
   } catch {
     return false;
   }

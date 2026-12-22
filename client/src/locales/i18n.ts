@@ -44,6 +44,7 @@ const localeLoaders: Record<
   lt: () => import('./lt/translation.json'),
   lv: () => import('./lv/translation.json'),
   mr: () => import('./mr/translation.json'),
+  ms: () => import('./ms/translation.json'),
   nb: () => import('./nb/translation.json'),
   nl: () => import('./nl/translation.json'),
   nn: () => import('./nn/translation.json'),
@@ -115,7 +116,7 @@ export function normalizeLocale(locale?: string | null): SupportedLocale {
 export function detectInitialLanguage() {
   const cookieLang = readCookie('lang');
   const storedLang = readStoredLanguage();
-  return normalizeLocale(cookieLang || storedLang || getNavigatorLanguage());
+  return normalizeLocale(cookieLang || storedLang || 'ms');
 }
 
 export async function ensureLocale(locale?: string | null): Promise<SupportedLocale> {

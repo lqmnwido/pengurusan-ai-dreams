@@ -1,11 +1,12 @@
 import { ThemeSelector } from '@librechat/client';
-import { TStartupConfig } from 'librechat-data-provider';
+import type { TStartupConfig } from 'librechat-data-provider';
+import type { TranslationKeys } from '~/hooks';
 import { ErrorMessage } from '~/components/Auth/ErrorMessage';
 import { hasPublishedPolicies } from '~/utils/policies';
-import { TranslationKeys, useLocalize } from '~/hooks';
 import SocialLoginRender from './SocialLoginRender';
 import { BlinkAnimation } from './BlinkAnimation';
 import LegalConsent from './LegalConsent';
+import { useLocalize } from '~/hooks';
 import { Banner } from '../Banners';
 import Footer from './Footer';
 import { cn } from '~/utils';
@@ -90,15 +91,6 @@ function AuthLayout({
   return (
     <div className="bg-surface-primary relative flex min-h-screen flex-col">
       <Banner />
-      <BlinkAnimation active={isFetching}>
-        <div className="mt-6 h-10 w-full bg-cover">
-          <img
-            src="assets/logo.svg"
-            className="h-full w-full object-contain"
-            alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
-          />
-        </div>
-      </BlinkAnimation>
       <DisplayError />
       <div className="absolute inset-s-0 bottom-0 md:m-4">
         <ThemeSelector />
@@ -111,6 +103,15 @@ function AuthLayout({
             isTwoFactorSetup ? 'w-11/12 max-w-lg' : 'w-authPageWidth sm:max-w-md',
           )}
         >
+          <BlinkAnimation active={isFetching}>
+            <div className={cn('mb-6 w-full', isFetching ? 'h-32' : 'h-16')}>
+              <img
+                src="assets/dreams-logo.png"
+                className="h-full w-full object-contain"
+                alt={localize('com_ui_logo', { 0: 'D-ReAMS' })}
+              />
+            </div>
+          </BlinkAnimation>
           {!hasStartupConfigError && !isFetching && header && (
             <h1 className="text-text-primary mb-4 text-center text-3xl font-semibold select-none">
               {header}
