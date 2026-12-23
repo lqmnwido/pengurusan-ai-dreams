@@ -14,6 +14,7 @@ const requireManageRoles = requireCapability(SystemCapabilities.MANAGE_ROLES);
 
 const handlers = createAdminRolesHandlers({
   configuredAdminEmail: process.env.admin_ai,
+  configuredAdminUserId: process.env.admin_ai_user_id,
   listRoles: db.listRoles,
   countRoles: db.countRoles,
   getRoleByName: db.getPartitionRole,

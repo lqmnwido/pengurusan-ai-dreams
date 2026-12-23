@@ -8,6 +8,7 @@ export interface ConfiguredAdminIdentity {
   userId: string;
   email: string;
   expectedRole: string;
+  allowUnverified?: boolean;
   tenantId?: string;
 }
 
@@ -16,25 +17,28 @@ const identitySchema = z.object({
   email: z.string().email(),
   emailVerified: z.boolean().optional(),
   role: z.string().optional(),
-  tenantId: z.string().optional(),
+  tenantId: z.string().nullish(),
 });
 
 export function isConfiguredAdmin(
-  user: { email?: string; emailVerified?: boolean },
+  user: { id?: string; email?: string; emailVerified?: boolean },
   email?: string,
+  accountId?: string,
 ): boolean {
+  const configuredId = accountId?.trim();
   return (
     !!email?.trim() &&
-    user.emailVerified === true &&
+    (configuredId ? user.id === configuredId : user.emailVerified === true) &&
     user.email?.trim().toLowerCase() === email.trim().toLowerCase()
   );
 }
 
-/** Runs after authentication and tenant/2FA gates, reusing the verified user document. */
+/** Runs after authentication and tenant/2FA gates, reusing the authenticated user document. */
 export function withConfiguredAdmin(
   authenticate: RequestHandler,
   deps: {
     email?: string;
+    accountId?: string;
     promote: (identity: ConfiguredAdminIdentity) => Promise<{ id: string; role: string } | null>;
   },
 ): RequestHandler {
@@ -50,7 +54,8 @@ export function withConfiguredAdmin(
       if (!account) return next();
       Object.assign(account, { isSuperAdmin: false });
       const identity = identitySchema.safeParse(account);
-      if (!identity.success || !isConfiguredAdmin(identity.data, email)) return next();
+      if (!identity.success || !isConfiguredAdmin(identity.data, email, deps.accountId))
+        return next();
       const user = identity.data;
       if (user.role === SystemRoles.ADMIN) {
         Object.assign(account, { isSuperAdmin: true });
@@ -61,7 +66,8 @@ export function withConfiguredAdmin(
           userId: user.id,
           email: user.email,
           expectedRole: user.role ?? SystemRoles.USER,
-          tenantId: user.tenantId,
+          tenantId: user.tenantId ?? undefined,
+          ...(user.emailVerified !== true ? { allowUnverified: true } : {}),
         })
         .then((updated) => {
           if (!updated || updated.id !== user.id || updated.role !== SystemRoles.ADMIN) {

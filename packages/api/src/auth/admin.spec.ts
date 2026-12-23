@@ -11,6 +11,7 @@ function setup(
     emailVerified: boolean;
     tenantId: string;
   }> = {},
+  accountId?: string,
 ) {
   const promote = jest.fn().mockResolvedValue({ id: 'owner-id', role: 'ADMIN' });
   const app = express();
@@ -20,7 +21,7 @@ function setup(
     });
     next();
   };
-  app.get('/', withConfiguredAdmin(authenticate, { email, promote }), (req, res) => {
+  app.get('/', withConfiguredAdmin(authenticate, { email, accountId, promote }), (req, res) => {
     res.json(z.object({ role: z.string(), isSuperAdmin: z.boolean() }).parse(req.user));
   });
   return { app, promote };
@@ -86,4 +87,21 @@ it('defaults to disabled and rejects malformed operator configuration', () => {
   expect(() => withConfiguredAdmin(authenticate, { email: 'invalid', promote: jest.fn() })).toThrow(
     'admin_ai',
   );
+});
+
+it('restores ADMIN for the explicitly bound account despite an unverified IdP email and Pengguna role', async () => {
+  const { app, promote } = setup({ emailVerified: false, role: 'pengguna' }, 'owner-id');
+  expect((await request(app).get('/')).body).toEqual({ role: 'ADMIN', isSuperAdmin: true });
+  expect(promote).toHaveBeenCalledWith(
+    expect.objectContaining({
+      userId: 'owner-id',
+      expectedRole: 'pengguna',
+      allowUnverified: true,
+    }),
+  );
+});
+it('does not grant configured access to another account, even with a verified matching email', async () => {
+  const { app, promote } = setup({ emailVerified: true }, 'different-id');
+  expect((await request(app).get('/')).body).toEqual({ role: 'USER', isSuperAdmin: false });
+  expect(promote).not.toHaveBeenCalled();
 });

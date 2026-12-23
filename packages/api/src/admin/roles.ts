@@ -133,6 +133,7 @@ export type RoleListItem = { _id: Types.ObjectId | string; name: string; descrip
  */
 export interface AdminRolesDeps {
   configuredAdminEmail?: string;
+  configuredAdminUserId?: string;
   /** The roles of the caller's tenant partition (`listRoles`). */
   listRoles: (options?: { limit?: number; offset?: number }) => Promise<RoleListItem[]>;
   countRoles: () => Promise<number>;
@@ -1182,7 +1183,14 @@ export function createAdminRolesHandlers(deps: AdminRolesDeps): {
       if (!user || !isPartitionUser(user)) {
         return res.status(404).json({ error: 'User not found' });
       }
-      if (name !== SystemRoles.ADMIN && isConfiguredAdmin(user, deps.configuredAdminEmail)) {
+      if (
+        name !== SystemRoles.ADMIN &&
+        isConfiguredAdmin(
+          { id: user._id?.toString(), email: user.email, emailVerified: user.emailVerified },
+          deps.configuredAdminEmail,
+          deps.configuredAdminUserId,
+        )
+      ) {
         return res.status(403).json({ code: 'ADMIN_AI_PROTECTED' });
       }
 
@@ -1272,7 +1280,13 @@ export function createAdminRolesHandlers(deps: AdminRolesDeps): {
       if (!user || !isPartitionUser(user)) {
         return res.status(404).json({ error: 'User not found' });
       }
-      if (isConfiguredAdmin(user, deps.configuredAdminEmail)) {
+      if (
+        isConfiguredAdmin(
+          { id: user._id?.toString(), email: user.email, emailVerified: user.emailVerified },
+          deps.configuredAdminEmail,
+          deps.configuredAdminUserId,
+        )
+      ) {
         return res.status(403).json({ code: 'ADMIN_AI_PROTECTED' });
       }
 

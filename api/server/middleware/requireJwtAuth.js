@@ -267,6 +267,7 @@ const requireRumProxyAuth = (req, res, next) => {
 
 module.exports = withConfiguredAdmin(requireJwtAuth, {
   email: process.env.admin_ai,
+  accountId: process.env.admin_ai_user_id,
   promote: promoteConfiguredAdmin,
 });
 module.exports.requireRumProxyAuth = requireRumProxyAuth;

@@ -85,24 +85,24 @@ SEARCH=false
 USE_REDIS=false
 ```
 
-| Setting                     | Explanation                                                                                                                                                                             |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_TITLE`                 | Application/browser title.                                                                                                                                                              |
-| `HOST`                      | Address the backend listens on. `localhost` accepts local connections. Use `0.0.0.0` inside a container or when listening on all IPv4 interfaces.                                       |
-| `PORT`                      | Backend listening port. This guide uses `2400`; the example file starts with `3080`.                                                                                                    |
-| `DOMAIN_CLIENT`             | URL users open in their browser. Used for frontend redirects.                                                                                                                           |
-| `DOMAIN_SERVER`             | URL used to reach the backend, including authentication routes. For the built application, it normally matches `DOMAIN_CLIENT`.                                                         |
-| `MONGO_URI`                 | MongoDB connection string, including database name. Use your database server's hostname, credentials, and authentication options when connecting remotely.                              |
-| `ALLOW_EMAIL_LOGIN`         | Enables local email/password authentication.                                                                                                                                            |
-| `ALLOW_REGISTRATION`        | Allows users to register through the application. The example above disables it; create your initial local account using the command below.                                             |
-| `ALLOW_SOCIAL_LOGIN`        | Enables configured external sign-in providers.                                                                                                                                          |
-| `ALLOW_SOCIAL_REGISTRATION` | Allows an external provider to create a local account on first sign-in.                                                                                                                 |
-| `ALLOW_PASSWORD_RESET`      | Enables password reset. Configure email delivery before enabling it.                                                                                                                    |
-| `SESSION_COOKIE_SECURE`     | Set `false` for this local HTTP example. Use `true` with public HTTPS, or leave unset to use the application's default behavior.                                                        |
-| `admin_ai`                  | One verified account email to grant the built-in `ADMIN` role after successful authentication. Displayed as **Super administrator**. It does not create an account or verify its email. |
-| `SEARCH`                    | Enables Meilisearch conversation search.                                                                                                                                                |
-| `USE_REDIS`                 | Enables Redis-backed shared state. Keep disabled for the basic local setup.                                                                                                             |
-| `TRUST_PROXY`               | Controls trusted reverse-proxy hops. Review it for your deployment instead of assuming the example's `1` fits every proxy chain.                                                        |
+| Setting                     | Explanation                                                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APP_TITLE`                 | Application/browser title.                                                                                                                                                                                                           |
+| `HOST`                      | Address the backend listens on. `localhost` accepts local connections. Use `0.0.0.0` inside a container or when listening on all IPv4 interfaces.                                                                                    |
+| `PORT`                      | Backend listening port. This guide uses `2400`; the example file starts with `3080`.                                                                                                                                                 |
+| `DOMAIN_CLIENT`             | URL users open in their browser. Used for frontend redirects.                                                                                                                                                                        |
+| `DOMAIN_SERVER`             | URL used to reach the backend, including authentication routes. For the built application, it normally matches `DOMAIN_CLIENT`.                                                                                                      |
+| `MONGO_URI`                 | MongoDB connection string, including database name. Use your database server's hostname, credentials, and authentication options when connecting remotely.                                                                           |
+| `ALLOW_EMAIL_LOGIN`         | Enables local email/password authentication.                                                                                                                                                                                         |
+| `ALLOW_REGISTRATION`        | Allows users to register through the application. The example above disables it; create your initial local account using the command below.                                                                                          |
+| `ALLOW_SOCIAL_LOGIN`        | Enables configured external sign-in providers.                                                                                                                                                                                       |
+| `ALLOW_SOCIAL_REGISTRATION` | Allows an external provider to create a local account on first sign-in.                                                                                                                                                              |
+| `ALLOW_PASSWORD_RESET`      | Enables password reset. Configure email delivery before enabling it.                                                                                                                                                                 |
+| `SESSION_COOKIE_SECURE`     | Set `false` for this local HTTP example. Use `true` with public HTTPS, or leave unset to use the application's default behavior.                                                                                                     |
+| `admin_ai`                  | Account email granted the built-in `ADMIN` role after successful authentication when verified or explicitly bound using `admin_ai_user_id`. Displayed as **Super administrator**. It does not create an account or verify its email. |
+| `SEARCH`                    | Enables Meilisearch conversation search.                                                                                                                                                                                             |
+| `USE_REDIS`                 | Enables Redis-backed shared state. Keep disabled for the basic local setup.                                                                                                                                                          |
+| `TRUST_PROXY`               | Controls trusted reverse-proxy hops. Review it for your deployment instead of assuming the example's `1` fits every proxy chain.                                                                                                     |
 
 For a remote authenticated MongoDB, a connection might look like:
 
@@ -166,7 +166,7 @@ Answer the prompts with the same email configured in `admin_ai`, a username, and
 
 Sign in using the **Akaun LibreChat** option when Keycloak is also offered. Following successful authentication, the matching verified account receives the `ADMIN` role and can open **Users & Roles** at `/control/user-roles` to manage other users' roles.
 
-For an existing account, sign in normally. An unverified email is not automatically promoted, even if `ALLOW_UNVERIFIED_EMAIL_LOGIN=true` permits ordinary sign-in.
+For an existing account, sign in normally. An unverified email requires the explicit `admin_ai_user_id` binding described below, even if `ALLOW_UNVERIFIED_EMAIL_LOGIN=true` permits ordinary sign-in.
 
 ## 5. Configure the AI provider and application features
 
@@ -313,7 +313,7 @@ curl -f http://localhost:2400/readyz
 | Missing `@librechat/*` package build or missing `client/dist` | Run `npm ci`, then `npm run frontend` from the root.                                                                                            |
 | Development frontend cannot reach API                         | Set `BACKEND_PORT=2400` in the frontend command and confirm the backend is running.                                                             |
 | Login returns to the login page                               | Check public domain URLs, local HTTP cookie settings, and the configured authentication provider.                                               |
-| Configured admin remains a normal user                        | Verify the exact `admin_ai` email, account email verification, and that the backend was restarted; then sign in again.                          |
+| Configured admin remains a normal user                        | Check `admin_ai`, email verification or `admin_ai_user_id` binding, and restart the backend; then sign in again.                                |
 | RAG connection warning                                        | Start the separate RAG service and check `RAG_API_URL`, networking, and matching JWT secrets if using document retrieval.                       |
 | JavaScript heap out of memory while building/typechecking     | Retry with more Node memory, for example `NODE_OPTIONS=--max-old-space-size=8192 npm run frontend`, on a machine with sufficient available RAM. |
 
@@ -358,3 +358,7 @@ Set real HTTPS domain URLs, secure cookies, persistent secrets, and database/sto
 - [Contributor guidance](AGENTS.md)
 - [Upstream LibreChat](https://github.com/LibreChat-AI/LibreChat)
 - [License](LICENSE)
+
+### Configured administrator account binding
+
+If Keycloak reports `email_verified=false`, keep `admin_ai` set to the account email and set `admin_ai_user_id` to that existing LibreChat account’s MongoDB user ID. Both must match. This operator-controlled binding allows that exact authenticated account to receive ADMIN access; it does not verify the email or authorize other unverified accounts. Restart the backend after updating `.env`. The stored Pengguna/USER role is promoted on the next authenticated request.

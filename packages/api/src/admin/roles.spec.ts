@@ -2766,17 +2766,21 @@ describe('createRolePermissionsUpdateHandler', () => {
   });
 });
 
-it.each(['assign', 'remove'])(
-  'protects the configured verified administrator from role %s',
-  async (operation) => {
+it.each([
+  ['assign', true],
+  ['remove', true],
+  ['assign', false],
+  ['remove', false],
+])(
+  'protects the configured administrator from role %s (verified: %s)',
+  async (operation, emailVerified) => {
     const deps = createDeps({
       configuredAdminEmail: 'owner@example.com',
+      configuredAdminUserId: emailVerified ? undefined : validUserId,
       getRoleByName: jest.fn().mockResolvedValue(mockRole()),
       findUser: jest
         .fn()
-        .mockResolvedValue(
-          mockUser({ role: 'ADMIN', email: 'owner@example.com', emailVerified: true }),
-        ),
+        .mockResolvedValue(mockUser({ role: 'ADMIN', email: 'owner@example.com', emailVerified })),
     });
     const { req, res, status, json } = createReqRes({
       params: { name: operation === 'assign' ? 'editor' : 'ADMIN', userId: validUserId },

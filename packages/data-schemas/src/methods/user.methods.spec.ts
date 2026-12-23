@@ -2745,3 +2745,20 @@ describe('configured administrator promotion', () => {
     expect((await User.findById(user._id).lean())?.role).toBe('USER');
   });
 });
+
+it('promotes an explicitly operator-bound unverified account without changing its verification status', async () => {
+  const user = await User.create({
+    email: 'bound-owner@example.com',
+    emailVerified: false,
+    role: 'USER',
+  });
+  expect(
+    await methods.promoteConfiguredAdmin({
+      userId: String(user._id),
+      email: user.email,
+      expectedRole: 'USER',
+      allowUnverified: true,
+    }),
+  ).toMatchObject({ id: String(user._id), role: 'ADMIN' });
+  expect((await User.findById(user._id).lean())?.emailVerified).toBe(false);
+});

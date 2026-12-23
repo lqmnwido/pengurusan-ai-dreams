@@ -63,6 +63,7 @@ export function createUserMethods(
     userId: string;
     email: string;
     expectedRole: string;
+    allowUnverified?: boolean;
     tenantId?: string;
   }) => Promise<{ id: string; role: string } | null>;
   findScheduleOwner: (
@@ -1169,18 +1170,19 @@ export function createUserMethods(
     return updated;
   }
 
-  /** Returns null if the verified account changed or is being deleted. */
+  /** Returns null if the selected account changed or is being deleted. */
   async function promoteConfiguredAdmin(identity: {
     userId: string;
     email: string;
     expectedRole: string;
+    allowUnverified?: boolean;
     tenantId?: string;
   }): Promise<{ id: string; role: string } | null> {
     const User = mongoose.models.User;
     const filter = {
       _id: identity.userId,
       email: identity.email,
-      emailVerified: true,
+      ...(identity.allowUnverified ? {} : { emailVerified: true }),
       tenantId: identity.tenantId ?? null,
       agentTriggerDeletionStartedAt: null,
     };
