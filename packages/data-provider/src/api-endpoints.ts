@@ -447,6 +447,7 @@ export const revertAgentVersion = (agent_id: string) => `${agents({ path: `${age
 
 export const files = () => `${BASE_URL}/api/files`;
 export const knowledgeSources = () => `${files()}/knowledge/sources`;
+export const knowledgeObjects = () => `${files()}/knowledge/objects`;
 export const knowledgeImport = () => `${files()}/knowledge/import`;
 export const fileUpload = () => `${BASE_URL}/api/files`;
 export const fileDelete = () => `${BASE_URL}/api/files`;

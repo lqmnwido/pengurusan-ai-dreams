@@ -10,6 +10,8 @@ export const knowledgeBaseSchema = z.object({
   enabled: z.boolean().default(false),
   datasetPageSize: z.number().int().min(1).max(100).default(20),
   maxDatasetFiles: z.number().int().min(1).max(10000).default(1000),
+  bucketPageSize: z.number().int().min(1).max(1000).default(100),
+  browseTimeoutMs: z.number().int().positive().default(10_000),
   importTimeoutMs: z.number().int().positive().default(30_000),
   maxImportBytes: z
     .number()
@@ -50,4 +52,17 @@ export interface KnowledgeImport {
   path: string;
   filename?: string;
   bucket?: string;
+}
+
+export interface KnowledgeBucketQuery {
+  sourceId: string;
+  bucket: string;
+  prefix?: string;
+  cursor?: string;
+}
+
+export interface KnowledgeBucketPage {
+  folders: string[];
+  objects: { key: string; size: number; modified?: string }[];
+  nextCursor?: string;
 }

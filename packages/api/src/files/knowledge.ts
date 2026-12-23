@@ -5,14 +5,19 @@ import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { mkdir, unlink } from 'node:fs/promises';
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import {
   EModelEndpoint,
   EToolResources,
   inferMimeType,
   mergeFileConfig,
 } from 'librechat-data-provider';
-import type { KnowledgeBaseConfig, KnowledgeSource } from 'librechat-data-provider';
+import type {
+  KnowledgeBaseConfig,
+  KnowledgeSource,
+  KnowledgeBucketQuery,
+  KnowledgeBucketPage,
+} from 'librechat-data-provider';
 import type { NextFunction, Response } from 'express';
 import type { SafeErrorMetadata } from '~/utils/errors';
 import type { ServerRequest } from '~/types';
@@ -104,17 +109,78 @@ function publicSource(source: Source): KnowledgeSource {
 
 type Handler = (req: ServerRequest, res: Response, next: NextFunction) => Promise<void>;
 
+type BucketSource = Extract<Source, { kind: 'minio' }>;
+export type KnowledgeBucketReader = (
+  source: BucketSource,
+  query: KnowledgeBucketQuery,
+  limit: number,
+  signal: AbortSignal,
+) => Promise<KnowledgeBucketPage>;
+
+function sourceClient(source: BucketSource, getSecret: (key: string) => string | undefined) {
+  const accessKeyId = getSecret(source.accessKeyIdEnv);
+  const secretAccessKey = getSecret(source.secretAccessKeyEnv);
+  if (!accessKeyId || !secretAccessKey) throw new KnowledgeImportError('unavailable');
+  return new S3Client({
+    endpoint: configuredUrl(source.endpoint).href,
+    region: source.region,
+    forcePathStyle: true,
+    credentials: { accessKeyId, secretAccessKey },
+    maxAttempts: 1,
+  });
+}
+
+export function createKnowledgeBucketReader(
+  getSecret: (key: string) => string | undefined,
+): KnowledgeBucketReader {
+  return async (source, query, limit, signal) => {
+    const client = sourceClient(source, getSecret);
+    try {
+      const page = await client.send(
+        new ListObjectsV2Command({
+          Bucket: query.bucket,
+          Prefix: query.prefix,
+          Delimiter: '/',
+          ContinuationToken: query.cursor,
+          MaxKeys: limit,
+        }),
+        { abortSignal: signal },
+      );
+      return {
+        folders: (page.CommonPrefixes ?? []).flatMap(({ Prefix }) => (Prefix ? [Prefix] : [])),
+        objects: (page.Contents ?? []).flatMap(({ Key, Size, LastModified }) =>
+          Key && !Key.endsWith('/')
+            ? [{ key: Key, size: Size ?? 0, modified: LastModified?.toISOString() }]
+            : [],
+        ),
+        nextCursor: page.IsTruncated ? page.NextContinuationToken : undefined,
+      };
+    } finally {
+      client.destroy();
+    }
+  };
+}
+
+const bucketQuery = z.object({
+  sourceId: z.string().min(1).max(100),
+  bucket: z.string().min(1).max(63),
+  prefix: z.string().max(1024).default(''),
+  cursor: z.string().min(1).max(8192).optional(),
+});
+
 export function createKnowledgeHandlers({
   configured,
+  readBucket,
   canUseFileSearch,
   getSecret,
   logError,
 }: {
   configured: () => boolean;
+  readBucket: KnowledgeBucketReader;
   canUseFileSearch: (req: ServerRequest) => Promise<boolean>;
   getSecret: (key: string) => string | undefined;
   logError: (error: SafeErrorMetadata) => void;
-}): { list: Handler; stage: Handler } {
+}): { list: Handler; browse: Handler; stage: Handler } {
   const permitted = async (req: ServerRequest, res: Response): Promise<boolean> => {
     if (!configured() || !req.config?.knowledgeBase?.enabled) {
       res.sendStatus(404);
@@ -130,6 +196,39 @@ export function createKnowledgeHandlers({
   const list: Handler = async (req, res) => {
     if (await permitted(req, res)) {
       res.json(availableSources(req).map(publicSource));
+    }
+  };
+
+  const browse: Handler = async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!(await permitted(req, res))) return;
+    const query = bucketQuery.safeParse(req.query);
+    if (!query.success) {
+      res.status(400).json({ code: 'KNOWLEDGE_BUCKET_INVALID' });
+      return;
+    }
+    const source = availableSources(req).find(({ id }) => id === query.data.sourceId);
+    if (source?.kind !== 'minio' || !source.buckets.includes(query.data.bucket)) {
+      res.status(403).json({ code: 'KNOWLEDGE_BUCKET_FORBIDDEN' });
+      return;
+    }
+    const config = req.config!.knowledgeBase!;
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    res.once('close', stop);
+    try {
+      const page = await readBucket(
+        source,
+        query.data,
+        config.bucketPageSize,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(config.browseTimeoutMs)]),
+      );
+      if (!res.destroyed) res.json(page);
+    } catch (error) {
+      logError(getSafeErrorMetadata(error));
+      if (!res.destroyed) res.status(502).json({ code: 'KNOWLEDGE_BUCKET_UNAVAILABLE' });
+    } finally {
+      res.off('close', stop);
     }
   };
 
@@ -189,18 +288,7 @@ export function createKnowledgeHandlers({
         body = response.body;
         contentType = response.headers.get('content-type') ?? '';
       } else {
-        const accessKeyId = getSecret(source.accessKeyIdEnv);
-        const secretAccessKey = getSecret(source.secretAccessKeyEnv);
-        if (!accessKeyId || !secretAccessKey) {
-          throw new KnowledgeImportError('unavailable');
-        }
-        client = new S3Client({
-          endpoint: configuredUrl(source.endpoint).href,
-          region: source.region,
-          forcePathStyle: true,
-          credentials: { accessKeyId, secretAccessKey },
-          maxAttempts: 1,
-        });
+        client = sourceClient(source, getSecret);
         const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: document }), {
           abortSignal: signal,
         });
@@ -270,5 +358,5 @@ export function createKnowledgeHandlers({
     }
   };
 
-  return { list, stage };
+  return { list, browse, stage };
 }

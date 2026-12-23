@@ -7,6 +7,7 @@ const {
   getApprovalTtlMs,
   handleFileListRequest,
   createKnowledgeHandlers,
+  createKnowledgeBucketReader,
   refreshS3FileUrls,
   handleFilesUsageRequest,
   buildDeleteFilesResponse,
@@ -959,6 +960,7 @@ const handleFileUpload = async (req, res) => {
 };
 
 const knowledge = createKnowledgeHandlers({
+  readBucket: createKnowledgeBucketReader((key) => process.env[key]),
   configured: () => !!process.env.RAG_API_URL,
   canUseFileSearch: async (req) =>
     (await checkCapability(req, AgentCapabilities.file_search)) &&
@@ -971,6 +973,7 @@ const knowledge = createKnowledgeHandlers({
   logError: (metadata) => logger.warn('[knowledge] Document import failed', metadata),
 });
 router.get('/knowledge/sources', knowledge.list);
+router.get('/knowledge/objects', knowledge.browse);
 router.post('/knowledge/import', knowledge.stage, handleFileUpload);
 router.post('/', handleFileUpload);
 

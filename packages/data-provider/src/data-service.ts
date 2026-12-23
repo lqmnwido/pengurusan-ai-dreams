@@ -38,6 +38,12 @@ import type {
   TTraceRecordDetail,
 } from './types/traces';
 import type {
+  KnowledgeBucketQuery,
+  KnowledgeBucketPage,
+  KnowledgeImport,
+  KnowledgeSource,
+} from './knowledge';
+import type {
   ChannelIdentityClient,
   ChannelIdentityResult,
   ChannelLinkView,
@@ -54,7 +60,6 @@ import type { ModelMetadataRequest, ModelMetadataResponse } from './metadata';
 import type { CodeSetupAttempt, CodeSetupApprovalRequest } from './codeSetup';
 import type { ModelSettings, ModelSettingsWrite } from './modelSettings';
 import type { PlaygroundRequest, PlaygroundResult } from './playground';
-import type { KnowledgeImport, KnowledgeSource } from './knowledge';
 import type { DatasetInput, SavedTestInput } from './management';
 import type { ApiService, ApiServiceWrite } from './services';
 import type { TFileConfig } from './file-config';
@@ -948,6 +953,9 @@ export const getToolCalls = (params: q.GetToolCallParams): Promise<q.ToolCallRes
 
 export const getKnowledgeSources = (): Promise<KnowledgeSource[]> =>
   request.get(endpoints.knowledgeSources());
+
+export const getKnowledgeBucket = (params: KnowledgeBucketQuery): Promise<KnowledgeBucketPage> =>
+  request.get(endpoints.knowledgeObjects(), { params });
 
 export const importKnowledgeFile = (input: KnowledgeImport): Promise<f.TFileUpload> =>
   request.post(endpoints.knowledgeImport(), input);

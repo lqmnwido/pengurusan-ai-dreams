@@ -62,6 +62,7 @@ export enum QueryKeys {
   agentChannelManifest = 'agentChannelManifest',
   files = 'files',
   knowledgeSources = 'knowledgeSources',
+  knowledgeBucket = 'knowledgeBucket',
   fileConfig = 'fileConfig',
   tools = 'tools',
   toolAuth = 'toolAuth',
