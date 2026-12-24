@@ -507,3 +507,15 @@ describe('AppService spreadsheet parsing policy', () => {
     expect((await AppService({ config: {} })).spreadsheetParsing).toBeUndefined();
   });
 });
+
+describe('AppService pipeline configuration', () => {
+  it('carries the operator toggle and limits onto the request configuration', async () => {
+    const pipelines = { enabled: false, pageSize: 8, maxSteps: 4 };
+    const result = await AppService({ config: { pipelines } });
+    expect(result.pipelines).toEqual({ ...pipelines, maxTools: 200 });
+  });
+  it('supplies the documented workflow defaults when the section is absent', async () => {
+    const result = await AppService({ config: {} });
+    expect(result.pipelines).toEqual({ enabled: true, pageSize: 20, maxSteps: 20, maxTools: 200 });
+  });
+});

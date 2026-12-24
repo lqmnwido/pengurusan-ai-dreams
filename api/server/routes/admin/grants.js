@@ -1,5 +1,6 @@
 const express = require('express');
 const {
+  requireSuperAdmin,
   createAdminGrantsHandlers,
   getCachedPrincipals,
   isAuditFailClosed,
@@ -41,8 +42,13 @@ router.get('/', handlers.listGrants);
 router.get('/effective', handlers.getEffectiveCapabilities);
 router.get('/:principalType/:principalId', handlers.getPrincipalGrants);
 /** Only the mutations read `permissions.lease*` from the loaded config. */
-router.post('/', configMiddleware, handlers.assignGrant);
+router.post('/', requireSuperAdmin, configMiddleware, handlers.assignGrant);
 /** Callers should encodeURIComponent the capability for client compatibility (e.g. manage%3Aconfigs%3Aendpoints). */
-router.delete('/:principalType/:principalId/:capability', configMiddleware, handlers.revokeGrant);
+router.delete(
+  '/:principalType/:principalId/:capability',
+  requireSuperAdmin,
+  configMiddleware,
+  handlers.revokeGrant,
+);
 
 module.exports = router;

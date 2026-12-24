@@ -142,6 +142,11 @@ function AgentSelect({
       const formValues: Partial<AgentForm & TAgentCapabilities> = {
         ...capabilities,
         agent: update,
+        pipelineMode: instructionsPromptReady ? !!fullAgent.pipelineId : getValues('pipelineMode'),
+        pipelineEntry: null,
+        pipelineId: instructionsPromptReady
+          ? (fullAgent.pipelineId ?? '')
+          : (getValues('pipelineId') ?? ''),
         model: update.model,
         tools: agentTools,
         // Ensure the category is properly set for the form

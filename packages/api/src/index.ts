@@ -188,3 +188,8 @@ export * from './channels/summary';
 export { createApiServiceHandlers } from './services/http';
 
 export { createDatasetRouter, createSavedTestRouter } from './files/management';
+
+export { createPipelineRouter } from './pipelines/routes';
+
+export { createAgentPipelineGuard } from './pipelines/guard';
+export { resolvePipeline, initializePipeline } from './pipelines/run';

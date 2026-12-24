@@ -1,8 +1,9 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const { createAiManagementStorage } = require('@librechat/data-schemas');
+const { createAiManagementStorage, createPipelineStorage } = require('@librechat/data-schemas');
 const {
   createPlaygroundHandler,
+  createPipelineRouter,
   createDatasetRouter,
   createSavedTestRouter,
   playgroundLimiters,
@@ -50,6 +51,16 @@ router.use(
     getRoleByName,
   }),
   createDatasetRouter(managementStorage),
+);
+router.use(
+  '/pipelines',
+  ...testAccess,
+  generateCheckAccess({
+    permissionType: PermissionTypes.AGENTS,
+    permissions: [Permissions.USE],
+    getRoleByName,
+  }),
+  createPipelineRouter(createPipelineStorage(mongoose)),
 );
 router.use('/tests', ...testAccess, createSavedTestRouter(managementStorage));
 router.get('/', requireJwtAuth, modelController);

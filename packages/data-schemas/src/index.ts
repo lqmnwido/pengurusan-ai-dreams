@@ -222,3 +222,6 @@ export type {
   ManagementScope,
   DatasetWriteResult,
 } from './methods/management';
+
+export { createPipelineStorage } from './methods/pipeline';
+export type { PipelineStorage, PipelineWriteResult } from './methods/pipeline';

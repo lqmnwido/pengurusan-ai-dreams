@@ -1,5 +1,5 @@
 const express = require('express');
-const { createAdminRolesHandlers } = require('@librechat/api');
+const { requireSuperAdmin, createAdminRolesHandlers } = require('@librechat/api');
 const { SystemCapabilities } = require('@librechat/data-schemas');
 const { requireCapability } = require('~/server/middleware/roles/capabilities');
 const { invalidateConfigCaches } = require('~/server/services/Config');
@@ -48,13 +48,23 @@ const handlers = createAdminRolesHandlers({
 router.use(requireJwtAuth, requireAdminAccess);
 
 router.get('/', requireReadRoles, handlers.listRoles);
-router.post('/', requireManageRoles, handlers.createRole);
+router.post('/', requireSuperAdmin, requireManageRoles, handlers.createRole);
 router.get('/:name', requireReadRoles, handlers.getRole);
-router.patch('/:name', requireManageRoles, handlers.updateRole);
-router.delete('/:name', requireManageRoles, handlers.deleteRole);
-router.patch('/:name/permissions', requireManageRoles, handlers.updateRolePermissions);
-router.get('/:name/members', requireReadRoles, handlers.getRoleMembers);
-router.post('/:name/members', requireManageRoles, handlers.addRoleMember);
-router.delete('/:name/members/:userId', requireManageRoles, handlers.removeRoleMember);
+router.patch('/:name', requireSuperAdmin, requireManageRoles, handlers.updateRole);
+router.delete('/:name', requireSuperAdmin, requireManageRoles, handlers.deleteRole);
+router.patch(
+  '/:name/permissions',
+  requireSuperAdmin,
+  requireManageRoles,
+  handlers.updateRolePermissions,
+);
+router.get('/:name/members', requireSuperAdmin, requireReadRoles, handlers.getRoleMembers);
+router.post('/:name/members', requireSuperAdmin, requireManageRoles, handlers.addRoleMember);
+router.delete(
+  '/:name/members/:userId',
+  requireSuperAdmin,
+  requireManageRoles,
+  handlers.removeRoleMember,
+);
 
 module.exports = router;

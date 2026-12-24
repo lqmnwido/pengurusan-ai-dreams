@@ -33,7 +33,7 @@ const roles = {
 const renderDialog = async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const auth = {
-    user: { id: 'admin-id', role: 'ADMIN' },
+    user: { id: 'admin-id', role: 'ADMIN', isSuperAdmin: true },
     roles,
     isAuthenticated: true,
   } as unknown as React.ContextType<typeof AuthContext>;

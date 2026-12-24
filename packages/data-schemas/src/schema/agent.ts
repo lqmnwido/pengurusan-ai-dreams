@@ -14,6 +14,7 @@ const agentSchema: Schema<IAgent> = new Schema<IAgent>(
     description: {
       type: String,
     },
+    pipelineId: { type: String, default: undefined },
     instructions: {
       type: String,
     },

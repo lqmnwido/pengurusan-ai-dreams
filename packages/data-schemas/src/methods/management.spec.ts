@@ -34,7 +34,9 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await Promise.all(
-    ['AiDataset', 'AiSavedTest', 'File'].map((name) => mongoose.models[name].deleteMany({})),
+    ['AiDataset', 'AiSavedTest', 'AiDatasetFolder', 'File'].map((name) =>
+      mongoose.models[name].deleteMany({}),
+    ),
   );
 });
 afterAll(async () => {
@@ -163,4 +165,92 @@ it('keeps concurrent save retries idempotent and permits the same client ID in a
     await storage.saveTest(other, { ...input, output: 'Other private response' }),
   ).toMatchObject({ id: input.id, output: 'Other private response' });
   expect((await storage.getTest(owner, input.id))?.output).toBe(input.output);
+});
+
+it('persists empty folders and nested dataset categories across storage instances', async () => {
+  await storage.createDatasetFolder(owner, 'Finance/Empty');
+  await storage.saveDataset(owner, {
+    ...input,
+    folder: 'Finance/Policies',
+    category: 'Governance',
+  });
+  await storage.saveDataset(owner, {
+    ...input,
+    name: 'Other',
+    folder: 'Other',
+    category: 'Operations',
+  });
+  const fresh = createAiManagementStorage(mongoose);
+  expect(await fresh.getDatasetOrganization(owner)).toEqual({
+    total: 2,
+    unfiled: 0,
+    folders: [
+      { path: 'Finance', count: 1 },
+      { path: 'Finance/Empty', count: 0 },
+      { path: 'Finance/Policies', count: 1 },
+      { path: 'Other', count: 1 },
+    ],
+    categories: [
+      { name: 'Governance', count: 1 },
+      { name: 'Operations', count: 1 },
+    ],
+  });
+  expect(
+    (
+      await fresh.listDatasets(owner, 0, 20, {
+        folder: 'Finance',
+        category: 'Governance',
+        q: 'policies',
+      })
+    ).total,
+  ).toBe(1);
+  expect((await fresh.listDatasets(owner, 0, 20, { folder: 'Fin' })).total).toBe(0);
+  expect((await fresh.listDatasets(owner, 0, 20, { q: '.*' })).total).toBe(0);
+  expect(await storage.deleteDatasetFolder(owner, 'Finance')).toBe(false);
+  expect(await storage.deleteDatasetFolder(owner, 'Finance/Empty')).toBe(true);
+});
+it('isolates folders and categories by owner and tenant and erases only the selected owner', async () => {
+  const other = { ...owner, tenantId: 'tenant-b' };
+  await storage.createDatasetFolder(owner, 'Private');
+  await storage.createDatasetFolder(other, 'Other');
+  await storage.saveDataset(owner, { ...input, folder: 'Private', category: 'Secret' });
+  expect(await storage.getDatasetOrganization(other)).toEqual({
+    total: 0,
+    unfiled: 0,
+    folders: [{ path: 'Other', count: 0 }],
+    categories: [],
+  });
+  await storage.eraseForUser(owner);
+  expect(await storage.getDatasetOrganization(owner)).toEqual({
+    total: 0,
+    unfiled: 0,
+    folders: [],
+    categories: [],
+  });
+  expect((await storage.getDatasetOrganization(other)).folders).toEqual([
+    { path: 'Other', count: 0 },
+  ]);
+});
+it('keeps organization metadata when an older client updates a dataset without the new fields', async () => {
+  const created = await storage.saveDataset(owner, {
+    ...input,
+    folder: 'Finance',
+    category: 'Policies',
+  });
+  if (!created.ok) throw new Error('creation failed');
+  const updated = await storage.saveDataset(owner, { ...input, name: 'Revised' }, created.value);
+  expect(updated).toMatchObject({ ok: true, value: { folder: 'Finance', category: 'Policies' } });
+});
+
+it('keeps folders entered directly on datasets after the last dataset is deleted', async () => {
+  const created = await storage.saveDataset(owner, { ...input, folder: 'Direct/Nested' });
+  if (!created.ok) throw new Error('creation failed');
+  expect(await storage.deleteDataset(owner, created.value.id, created.value.revision)).toBe(true);
+  expect((await storage.getDatasetOrganization(owner)).folders).toEqual([
+    { path: 'Direct', count: 0 },
+    { path: 'Direct/Nested', count: 0 },
+  ]);
+  expect(await storage.deleteDatasetFolder(owner, 'Direct')).toBe(false);
+  expect(await storage.deleteDatasetFolder(owner, 'Direct/Nested')).toBe(true);
+  expect(await storage.deleteDatasetFolder(owner, 'Direct')).toBe(true);
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { agentPipelineIdSchema } from 'librechat-data-provider';
 import { isValidObjectIdString } from '@librechat/data-schemas';
 import {
   CODE_WORKSPACE_ID_PATTERN,
@@ -439,6 +440,7 @@ type AgentBaseShape = {
   description: z.ZodOptional<z.ZodNullable<z.ZodString>>;
   instructions: z.ZodOptional<z.ZodNullable<z.ZodString>>;
   instructionsPrompt: typeof agentInstructionsPromptFieldSchema;
+  pipelineId: typeof agentPipelineIdSchema;
   avatar: z.ZodOptional<z.ZodNullable<typeof agentAvatarSchema>>;
   model_parameters: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
   tools: z.ZodOptional<z.ZodArray<z.ZodString>>;
@@ -476,6 +478,7 @@ export const agentBaseSchema: z.ZodObject<AgentBaseShape> = z.object({
   description: z.string().nullable().optional(),
   instructions: z.string().nullable().optional(),
   instructionsPrompt: agentInstructionsPromptFieldSchema,
+  pipelineId: agentPipelineIdSchema,
   avatar: agentAvatarSchema.nullable().optional(),
   model_parameters: z.record(z.string(), z.unknown()).optional(),
   tools: z.array(z.string()).optional(),

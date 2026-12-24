@@ -160,7 +160,7 @@ const AdminSettingsDialog: React.FC<AdminSettingsDialogProps> = ({
     }
   }
 
-  if (user?.role !== SystemRoles.ADMIN) {
+  if (user?.role !== SystemRoles.ADMIN || !user.isSuperAdmin) {
     return null;
   }
 

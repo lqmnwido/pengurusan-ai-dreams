@@ -6,7 +6,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Models from '../Models';
 
 jest.mock('copy-to-clipboard', () => jest.fn(() => true));
-jest.mock('~/hooks', () => ({ useLocalize: () => (key: string) => key }));
+jest.mock('~/hooks', () => ({
+  useLocalize: () => (key: string) => key,
+  useAuthContext: () => ({ user: { id: 'owner' } }),
+}));
 jest.mock('~/data-provider/Endpoints/models', () => ({ useModelCatalog: jest.fn() }));
 jest.mock('librechat-data-provider', () => ({
   ...jest.requireActual('librechat-data-provider'),

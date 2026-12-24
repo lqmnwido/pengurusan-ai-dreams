@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const {
+  requireSuperAdmin,
   GenerationJobManager,
   openCheckpointDeletion,
   deleteAllSharedLinksWithCleanup,
@@ -87,7 +88,7 @@ const handlers = createAdminUsersHandlers({
   generationJobs: GenerationJobManager,
 });
 
-router.use(requireJwtAuth, requireAdminAccess);
+router.use(requireJwtAuth, requireSuperAdmin, requireAdminAccess);
 
 router.get('/', requireReadUsers, handlers.listUsers);
 router.get('/search', requireReadUsers, handlers.searchUsers);

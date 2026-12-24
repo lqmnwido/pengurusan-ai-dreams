@@ -1,11 +1,12 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PermissionBits } from 'librechat-data-provider';
-import { Button, Label, Spinner } from '@librechat/client';
+import { Button, Label, Spinner, Dropdown } from '@librechat/client';
 import { useGetAgentByIdQuery, useListAgentsQuery } from '~/data-provider';
+import Heading from './workspace/Heading';
 import { TestPanel } from './Playground';
 import { useLocalize } from '~/hooks';
 
-export default function AgentTest() {
+export default function AgentTest({ serviceCreation = false }: { serviceCreation?: boolean }) {
   const localize = useLocalize();
   const [params, setParams] = useSearchParams();
   const agents = useListAgentsQuery({ requiredPermission: PermissionBits.VIEW });
@@ -16,35 +17,33 @@ export default function AgentTest() {
   const loading = agents.isLoading || (selected && details.isLoading);
   const failed = agents.isError || (selected && details.isError);
   return (
-    <section className="bg-surface-secondary text-text-primary h-full overflow-auto">
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-7">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {localize('com_agent_test_title')}
-            </h2>
-            <p className="text-text-secondary text-sm">{localize('com_agent_test_note')}</p>
-          </div>
-          <div className="w-full min-w-0 space-y-1 sm:w-80">
-            <Label htmlFor="test-agent">{localize('com_ai_service_choose_agent')}</Label>
-            <select
-              id="test-agent"
-              className="border-border-light bg-surface-primary text-text-primary w-full rounded-lg border px-3 py-2 text-sm"
-              disabled={!choices.length}
+    <section className="text-text-primary space-y-5">
+      <div className="space-y-5">
+        <Heading
+          title={localize('com_agent_test_title')}
+          description={localize('com_agent_test_note')}
+        >
+          <div className="w-full min-w-0 space-y-1 sm:w-72">
+            <Label id="test-agent-label">{localize('com_ai_service_choose_agent')}</Label>
+            <Dropdown
+              variant="field"
+              searchable
+              sameWidth
+              aria-labelledby="test-agent-label"
+              ariaLabel={localize('com_ai_service_choose_agent')}
+              placeholder={localize('com_ai_service_choose_agent')}
+              searchPlaceholder={localize('com_workspace_search_agents')}
+              searchEmptyText={localize('com_workspace_no_options')}
+              disabled={agents.isLoading || !choices.length}
               value={selected?.id ?? ''}
-              onChange={(event) =>
-                setParams(event.target.value ? { agent: event.target.value } : {})
-              }
-            >
-              <option value="">{localize('com_ai_service_choose_agent')}</option>
-              {choices.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name || item.id}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: localize('com_ai_service_choose_agent') },
+                ...choices.map((item) => ({ value: item.id, label: item.name || item.id })),
+              ]}
+              onChange={(value) => setParams(value ? { agent: value } : {})}
+            />
           </div>
-        </header>
+        </Heading>
         {loading && (
           <div role="status" className="flex items-center justify-center gap-2 p-6">
             <Spinner className="shrink-0" size={20} />
@@ -79,6 +78,27 @@ export default function AgentTest() {
                 <code>{agent.model}</code>
               </div>
             </div>
+            <nav
+              aria-label={localize('com_workspace_agent_actions')}
+              className="flex flex-wrap gap-2"
+            >
+              <Button variant="outline" size="sm" asChild>
+                <Link
+                  to={`/ai/configuration/pipelines?${new URLSearchParams({ agent: agent.id })}`}
+                >
+                  {localize('com_workspace_agent_pipeline')}
+                </Link>
+              </Button>
+              {serviceCreation && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link
+                    to={`/ai/configuration/services?${new URLSearchParams({ agent: agent.id })}`}
+                  >
+                    {localize('com_workspace_agent_service')}
+                  </Link>
+                </Button>
+              )}
+            </nav>
             {agent.model && agent.provider ? (
               <TestPanel key={agent.id} agentId={agent.id} />
             ) : (

@@ -9,7 +9,7 @@ export function useRoleSelector(permissionType: PermissionTypes) {
   const [selectedRole, setSelectedRole] = useState<string>(SystemRoles.USER);
 
   const { data: roleList } = useListRoles({
-    enabled: user?.role === SystemRoles.ADMIN,
+    enabled: user?.role === SystemRoles.ADMIN && user.isSuperAdmin === true,
   });
 
   const isSelectedCustomRole = !isSystemRoleName(selectedRole);

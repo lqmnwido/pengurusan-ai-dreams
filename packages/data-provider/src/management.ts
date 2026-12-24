@@ -1,10 +1,46 @@
 import { z } from 'zod';
 
+export const datasetFolderSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (value) =>
+      value === '' ||
+      value
+        .split('/')
+        .every(
+          (part) =>
+            part.length > 0 &&
+            part.trim() === part &&
+            !['.', '..'].includes(part) &&
+            [...part].every(
+              (character) => character.charCodeAt(0) > 31 && character.charCodeAt(0) !== 127,
+            ),
+        ),
+    { message: 'Invalid folder path' },
+  );
+export const datasetFiltersSchema = z.object({
+  q: z.string().trim().max(200).optional(),
+  category: z.string().trim().max(100).optional(),
+  folder: datasetFolderSchema.optional(),
+});
+export const datasetOrganizationSchema = z.object({
+  folders: z.array(z.object({ path: z.string(), count: z.number().int().nonnegative() })),
+  categories: z.array(z.object({ name: z.string(), count: z.number().int().nonnegative() })),
+  total: z.number().int().nonnegative(),
+  unfiled: z.number().int().nonnegative(),
+});
+export type DatasetFilters = z.infer<typeof datasetFiltersSchema>;
+export type DatasetOrganization = z.infer<typeof datasetOrganizationSchema>;
+
 export const datasetInputSchema = z
   .object({
     name: z.string().trim().min(1).max(200),
     description: z.string().trim().max(4000).default(''),
     tags: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
+    folder: datasetFolderSchema.optional(),
+    category: z.string().trim().max(100).optional(),
     fileIds: z.array(z.string().min(1).max(200)).refine((ids) => new Set(ids).size === ids.length),
   })
   .strict();

@@ -104,7 +104,7 @@ export default function useUnifiedSidebarLinks() {
         onClick: () => navigate('/admin/activity'),
       });
     }
-    if (user?.role === SystemRoles.ADMIN) {
+    if (user?.role === SystemRoles.ADMIN && user.isSuperAdmin) {
       baseLinks.push({
         title: 'com_ai_admin_title',
         icon: Users,
@@ -154,6 +154,7 @@ export default function useUnifiedSidebarLinks() {
     navigate,
     sideNavLinks,
     user?.role,
+    user?.isSuperAdmin,
   ]);
 
   return links;

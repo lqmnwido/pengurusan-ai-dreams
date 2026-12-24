@@ -168,6 +168,8 @@ Sign in using the **Akaun LibreChat** option when Keycloak is also offered. Foll
 
 For an existing account, sign in normally. An unverified email requires the explicit `admin_ai_user_id` binding described below, even if `ALLOW_UNVERIFIED_EMAIL_LOGIN=true` permits ordinary sign-in.
 
+To keep the embedded Keycloak form while using LibreChat-managed sessions, set `OPENID_PASSWORD_GRANT_ENABLED=true` and `OPENID_REUSE_TOKENS=false` in `.env`. Restart the backend and sign out/sign in again to replace old provider session cookies. Keycloak authenticates the sign-in; LibreChat manages session renewal and expiry. Keycloak session revocation does not necessarily end a LibreChat session immediately, and integrations that need forwarded Keycloak user tokens require separate configuration.
+
 ## 5. Configure the AI provider and application features
 
 [`.env`](.env.example) supplies connection details and secrets. [`librechat.yaml`](librechat.yaml) configures application features, endpoint definitions, file storage strategy, and interface settings.
@@ -319,7 +321,11 @@ curl -f http://localhost:2400/readyz
 
 ## Managed datasets and saved AI tests
 
-Open **AI → Datasets → Documents** (`/ai/datasets/documents`) to add a named dataset, edit its description/tags, and select indexed documents. To replace or reindex a document, edit the dataset, select the document in the replacement field, upload its updated file, wait for indexing, and save. Deleting a dataset keeps the underlying documents and source objects.
+Open **AI → Datasets → Documents** (`/ai/datasets`, or `/ai/datasets/documents`) for the knowledge library. Use **New folder** to create saved folders, including nested paths such as `Finance/Policies`. The sidebar filters datasets by folder, including its subfolders; **Unfiled** shows datasets without a folder. Search and category filters run on the server across the full library, including paginated results. Folder, category and search selections survive reloads in the URL.
+
+Choose **Add dataset** or edit a dataset to set its name, category, folder path, description, tags and indexed document membership. Enter a new category or folder path directly, or choose an existing suggestion. Categories and folder assignments are saved with the dataset. Use **Upload or replace a document** in the editor to index a new file or replace one in the dataset. The separate **Indexed documents** view searches the available document library, uploads documents and imports from configured external sources.
+
+Folders and categories organize dataset records; they do not move original files or change MinIO object keys. Only empty folders can be deleted. Deleting a dataset keeps its indexed documents and source objects. Existing datasets remain available under All datasets and Unfiled without a migration.
 
 The document library below the datasets still supports direct upload and configured API/MinIO imports. Dataset records organize RAG documents; they are not model fine-tuning jobs. Document indexing requires the separate RAG service.
 
@@ -366,3 +372,49 @@ Set real HTTPS domain URLs, secure cookies, persistent secrets, and database/sto
 ### Configured administrator account binding
 
 If Keycloak reports `email_verified=false`, keep `admin_ai` set to the account email and set `admin_ai_user_id` to that existing LibreChat account’s MongoDB user ID. Both must match. This operator-controlled binding allows that exact authenticated account to receive ADMIN access; it does not verify the email or authorize other unverified accounts. Restart the backend after updating `.env`. The stored Pengguna/USER role is promoted on the next authenticated request.
+
+The configured super administrator retains the built-in ADMIN role. Only this account can manage users, groups, role memberships, permission changes and capability grants. Ordinary administrators retain other admin features, including Operations. If no account matches the configuration, user management is unavailable until an operator configures the account.
+
+### Pipeline workflows
+
+Open **Konfigurasi AI → Pipeline** (`/ai/configuration/pipelines`). This replaces the Schedules tab in the AI configuration console; existing scheduled chat jobs remain separate.
+
+- Choose **New pipeline**, enter a name and description, then choose **Add step**.
+- Give each step a name, optional description, instructions, model and tools. Descriptions help people understand the workflow. Instructions tell the model what to do.
+- Use the arrows to reorder steps, then choose **Save**. Open a saved card to edit it.
+- In **Agents**, choose **Pipeline** and select a saved workflow, or choose **Direct model**. Chat runs configured steps in order and skips steps without a model.
+
+Saving a workflow does not upload audio or submit media jobs. Saving a pipeline requires the existing Agents `USE` permission; definitions belong to their creator and tenant. Choosing an agent in a definition does not grant access to execute it. Concurrent edits use revisions to prevent overwrites.
+
+Optional `librechat.yaml` configuration (restart the backend after changes):
+
+```yaml
+pipelines:
+  enabled: true
+  pageSize: 20
+  maxSteps: 20
+```
+
+`pageSize` accepts 1–100, and `maxSteps` accepts 1–50. These defaults apply when the section is absent. Step settings are metadata for a future executor.
+
+### Working across the AI workspace
+
+Use **Find a page** in the workspace header to search the available pages. Administrators can jump directly to **Roles** or **Groups**; those selections are also preserved in the page URL.
+
+- **Models** lists configured models and their capabilities, with direct links to testing.
+- **Prompt library** has a searchable list and a preview. Choose **Test this prompt**, then select a model. The resolved prompt opens as editable test input; review any remaining variables before submitting it.
+- **Saved results** opens a result alongside its list. **Open input in testing** restores the input and target model or agent. Current settings apply, and another test runs only when you submit it.
+- **Agent testing** links to **Use in pipeline** and **Create API service**, preselecting the same agent. Pipeline cards can link back to testing their agent steps.
+- **Dataset document counts** open the dataset's membership list. **Find in library** opens indexed documents filtered to that filename.
+- **API Services** shows saved services first. Open **New API service** or edit a service to reveal its draft form. Publishing activates a saved draft. While changes are pending, the service card shows the live URL and request example separately from the draft. Unpublish before deleting a service. Set `AGENT_API_KEY` in your shell to use a copied request example. Search by service, route, method or agent, or filter by published services, drafts and pending changes. Services require both Agents `USE` and `CREATE` permissions. The API-key user must also retain access to the published agent.
+
+Prompt and saved-input handoffs stay in memory, rather than URLs or browser storage. A full page reload clears an input handoff. Saved prompts, results, datasets, service drafts and pipeline definitions remain in the database. Pipeline execution is still a separate integration.
+
+
+### JSON contracts for API services
+
+Open **API Services**, edit a draft and enable **Structured JSON contract**. The selected agent (including its selected pipeline) supplies the instructions. Service fields describe only the integration input and output.
+
+Enter an input example such as `{"nama":"","apa":"","siapa":""}` and an output list example such as `[{"nama":"","jawapan":""}]`. Field names are editable; examples use text, number, boolean or null values to define required field types. Supply exactly one output example object; real responses may contain multiple matching rows.
+
+Save the draft and publish it. The service card displays copyable request and response examples for the published revision. POST clients send the input object directly; GET clients send the named fields as query parameters. Successful structured calls return the JSON list directly. Invalid input returns HTTP 400 with `API_SERVICE_INPUT_INVALID`; invalid model output returns HTTP 502 with `API_SERVICE_OUTPUT_INVALID`. Update agent instructions if the model needs guidance to produce the requested output. Editing an agent affects its next invocation; service contract changes require publication. Existing services retain their chat-compatible format when the contract is disabled.

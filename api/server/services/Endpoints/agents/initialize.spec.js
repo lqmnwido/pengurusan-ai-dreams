@@ -1,3 +1,5 @@
+const { randomUUID } = require('node:crypto');
+const { createPipelineStorage } = require('@librechat/data-schemas');
 const mongoose = require('mongoose');
 const {
   ResourceType,
@@ -466,6 +468,39 @@ describe('initializeClient — processAgent ACL gate', () => {
       }),
     ).rejects.toBe(stop);
     expect(mockInitializeAgent).not.toHaveBeenCalled();
+  });
+
+  it('runs pipeline steps in order without pooling their tools', async () => {
+    const req = makeReq();
+    const storage = createPipelineStorage(mongoose);
+    const steps = ['research', 'write'].map((name) => ({
+      id: randomUUID(),
+      kind: 'model',
+      name,
+      instructions: name,
+      configuration: { model: { provider: 'openai', model: name }, tools: [name] },
+    }));
+    const saved = await storage.save(
+      { ownerId: req.user.id },
+      { name: 'report', description: '', steps },
+    );
+    const endpointOption = makeEndpointOption();
+    endpointOption.agent = Promise.resolve({
+      ...(await endpointOption.agent),
+      pipelineId: saved.value.id,
+    });
+    const init = async ({ agent }) => ({ ...makePrimaryConfig([]), id: agent.id });
+    mockInitializeAgent.mockImplementationOnce(init).mockImplementationOnce(init);
+    await initializeClient({ req, res: {}, signal: new AbortController().signal, endpointOption });
+    expect(mockInitializeAgent.mock.calls.map(([{ agent }]) => [agent.model, agent.tools])).toEqual(
+      [
+        ['research', ['research']],
+        ['write', ['write']],
+      ],
+    );
+    expect(agentClientArgs.agent.edges).toEqual([
+      { from: PRIMARY_ID, to: `${PRIMARY_ID}_step_${steps[1].id}`, edgeType: 'direct' },
+    ]);
   });
 
   it('keeps interactive agent initialization independent of the host resolver', async () => {

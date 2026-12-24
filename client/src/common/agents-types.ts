@@ -39,6 +39,9 @@ export type AgentForm = {
   name: string | null;
   description: string | null;
   instructions: string | null;
+  pipelineId?: string;
+  pipelineMode?: boolean;
+  pipelineEntry?: { provider: string; model: string } | null;
   /** Whether instructions come from the inline editor or a linked native prompt group. */
   instructionsSource: 'inline' | 'prompt';
   /** The linked prompt group revision, or the restricted stub when the editor cannot view it. */

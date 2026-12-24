@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import express from 'express';
 import request from 'supertest';
-import { withConfiguredAdmin } from './admin';
+import { requireSuperAdmin, withConfiguredAdmin } from './admin';
 
 const email = 'owner@example.com';
 function setup(
@@ -24,6 +24,14 @@ function setup(
   app.get('/', withConfiguredAdmin(authenticate, { email, accountId, promote }), (req, res) => {
     res.json(z.object({ role: z.string(), isSuperAdmin: z.boolean() }).parse(req.user));
   });
+  app.post(
+    '/manage',
+    withConfiguredAdmin(authenticate, { email, accountId, promote }),
+    requireSuperAdmin,
+    (_req, res) => {
+      res.sendStatus(204);
+    },
+  );
   return { app, promote };
 }
 
@@ -104,4 +112,20 @@ it('does not grant configured access to another account, even with a verified ma
   const { app, promote } = setup({ emailVerified: true }, 'different-id');
   expect((await request(app).get('/')).body).toEqual({ role: 'USER', isSuperAdmin: false });
   expect(promote).not.toHaveBeenCalled();
+});
+
+it('reserves user management for the operator-bound administrator', async () => {
+  const denied = await request(setup({ role: 'ADMIN', email: 'admin@example.com' }).app)
+    .post('/manage?isSuperAdmin=true')
+    .expect(403);
+  expect(denied.body).toEqual({ code: 'SUPER_ADMIN_REQUIRED' });
+  await request(setup({ role: 'ADMIN' }, 'other-id').app)
+    .post('/manage')
+    .expect(403);
+  await request(setup({ role: 'ADMIN' }).app)
+    .post('/manage')
+    .expect(204);
+  await request(setup({ role: 'USER', emailVerified: false }, 'owner-id').app)
+    .post('/manage')
+    .expect(204);
 });

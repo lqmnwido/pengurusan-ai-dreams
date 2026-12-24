@@ -3,6 +3,7 @@ import { ArrowRight, Database } from 'lucide-react';
 import { Button, Spinner } from '@librechat/client';
 import { Link, useSearchParams } from 'react-router-dom';
 import { dataService, QueryKeys } from 'librechat-data-provider';
+import Heading from './workspace/Heading';
 import Bucket from './sources/Bucket';
 import { useLocalize } from '~/hooks';
 
@@ -44,10 +45,14 @@ export default function Sources() {
   }
   return (
     <section className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">{localize('com_sources_title')}</h2>
-        <p className="text-text-secondary mt-1 text-sm">{localize('com_sources_description')}</p>
-      </div>
+      <Heading
+        title={localize('com_sources_title')}
+        description={localize('com_sources_description')}
+      >
+        <Button asChild variant="outline" size="sm">
+          <Link to="/ai/datasets/documents">{localize('com_library_title')}</Link>
+        </Button>
+      </Heading>
       {!sources.data?.length && (
         <p
           role="status"
@@ -96,7 +101,11 @@ export default function Sources() {
                   <h3 className="font-semibold">{item.name}</h3>
                   <p className="text-text-secondary text-sm">{localize('com_sources_api_hint')}</p>
                   <Button variant="outline" size="sm" asChild>
-                    <Link to="/ai/datasets/documents">{localize('com_ui_knowledge_import')}</Link>
+                    <Link
+                      to={`/ai/datasets/documents?${new URLSearchParams({ view: 'files', importSource: item.id })}`}
+                    >
+                      {localize('com_ui_knowledge_import')}
+                    </Link>
                   </Button>
                 </li>,
               ],

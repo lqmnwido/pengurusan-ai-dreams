@@ -201,7 +201,13 @@ describe('PUT /api/roles/:roleName/prompts', () => {
     mockGetRoleByName.mockResolvedValue(staffRole);
     mockUpdateRoleByName.mockImplementation(async (name, updates) => ({ name, ...updates }));
     mockRecordAuditEntry.mockResolvedValue(null);
-    const app = createApp({ id: 'u1', _id: 'u1', role: SystemRoles.ADMIN, name: 'Admin' });
+    const app = createApp({
+      id: 'u1',
+      _id: 'u1',
+      role: SystemRoles.ADMIN,
+      isSuperAdmin: true,
+      name: 'Admin',
+    });
 
     const res = await request(app).put('/api/roles/STAFF/prompts').send({ CREATE: true });
 
@@ -219,7 +225,7 @@ describe('PUT /api/roles/:roleName/prompts', () => {
   });
 
   it('returns 400 for an invalid body without writing', async () => {
-    const app = createApp({ id: 'u1', role: SystemRoles.ADMIN });
+    const app = createApp({ id: 'u1', role: SystemRoles.ADMIN, isSuperAdmin: true });
 
     const res = await request(app).put('/api/roles/STAFF/prompts').send({ CREATE: 'yes' });
 
@@ -227,4 +233,13 @@ describe('PUT /api/roles/:roleName/prompts', () => {
     expect(res.body.message).toBe('Invalid prompt permissions.');
     expect(mockUpdateRoleByName).not.toHaveBeenCalled();
   });
+});
+
+it('denies ordinary admins permission edits even with the manage roles capability', async () => {
+  const app = createApp({ id: 'regular', role: SystemRoles.ADMIN });
+  await request(app)
+    .put('/api/roles/USER/prompts')
+    .send({ CREATE: true, isSuperAdmin: true })
+    .expect(403, { code: 'SUPER_ADMIN_REQUIRED' });
+  expect(mockUpdateRoleByName).not.toHaveBeenCalled();
 });

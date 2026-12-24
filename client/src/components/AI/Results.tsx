@@ -1,16 +1,24 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { v4 } from 'uuid';
-import { Button, Input, Label, Spinner } from '@librechat/client';
+import { atom, useAtom } from 'jotai';
+import { Link } from 'react-router-dom';
+import { FlaskConical, X } from 'lucide-react';
+import { Button, Input, Label, Spinner, EmptyState } from '@librechat/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataService, MutationKeys, QueryKeys } from 'librechat-data-provider';
 import type { PlaygroundResult } from 'librechat-data-provider';
+import { useTestTransfer } from './workspace/testing';
 import { useAuthContext, useLocalize } from '~/hooks';
+import Heading from './workspace/Heading';
+import Confirm from './library/Confirm';
+import Copy from './workspace/Copy';
 
 export function SaveResult({ result, prompt }: { result: PlaygroundResult; prompt: string }) {
   const localize = useLocalize();
   const client = useQueryClient();
-  const [id] = useState(() => v4());
-  const [title, setTitle] = useState('');
+  const state = useMemo(() => atom({ id: v4(), title: '' }), []);
+  const [{ id, title }, setState] = useAtom(state);
+  const setTitle = (title: string) => setState((current) => ({ ...current, title }));
   const save = useMutation(
     [MutationKeys.savedTestSave],
     async () => {
@@ -59,9 +67,11 @@ export default function Results() {
   const localize = useLocalize();
   const { user } = useAuthContext();
   const client = useQueryClient();
-  const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const transfer = useTestTransfer();
+  const state = useMemo(() => atom({ offset: 0, selected: '', confirm: '' }), []);
+  const [{ offset, selected, confirm }, setState] = useAtom(state);
+  const patch = (values: Partial<{ offset: number; selected: string; confirm: string }>) =>
+    setState((current) => ({ ...current, ...values }));
   const records = useQuery(
     [QueryKeys.savedTests, user?.id, offset],
     () => dataService.listSavedTests(offset),
@@ -74,25 +84,30 @@ export default function Results() {
   );
   const remove = useMutation([MutationKeys.savedTestDelete], dataService.deleteSavedTest, {
     onSuccess: async (_value, id) => {
-      if (selected === id) setSelected('');
-      setConfirm('');
-      setOffset(0);
+      patch({ ...(selected === id ? { selected: '' } : {}), confirm: '', offset: 0 });
       client.removeQueries([QueryKeys.savedTest, user?.id, id]);
       await client.invalidateQueries([QueryKeys.savedTests]);
     },
   });
   return (
-    <section className="space-y-4" aria-label={localize('com_test_history')}>
-      <h2 className="text-lg font-semibold">{localize('com_test_history')}</h2>
-      <p className="text-text-secondary text-sm">{localize('com_test_history_note')}</p>
+    <section className="space-y-5" aria-label={localize('com_test_history')}>
+      <Heading
+        title={localize('com_test_history')}
+        description={localize('com_test_history_note')}
+        count={records.data?.total}
+      >
+        <Button variant="outline" asChild>
+          <Link to="/ai/testing/playground">{localize('com_workspace_new_test')}</Link>
+        </Button>
+      </Heading>
       {records.isLoading && (
-        <div role="status">
+        <div role="status" className="flex items-center gap-2">
           <Spinner size={20} />
           {localize('com_ui_loading')}
         </div>
       )}
       {records.isError && (
-        <div role="alert">
+        <div role="alert" className="space-y-2">
           <p>{localize('com_test_history_failed')}</p>
           <Button variant="outline" onClick={() => void records.refetch()}>
             {localize('com_ui_retry')}
@@ -100,115 +115,190 @@ export default function Results() {
         </div>
       )}
       {!records.isLoading && !records.isError && !records.data?.items.length && (
-        <p role="status">{localize('com_test_history_empty')}</p>
+        <EmptyState
+          icon={FlaskConical}
+          title={localize('com_test_history_empty')}
+          action={
+            <Button variant="outline" asChild>
+              <Link to="/ai/testing/playground">{localize('com_workspace_new_test')}</Link>
+            </Button>
+          }
+        />
       )}
-      <ul className="space-y-3">
-        {records.data?.items.map((record) => (
-          <li key={record.id} className="border-border-light space-y-2 rounded-lg border p-4">
-            <h3 className="font-semibold break-words">{record.title}</h3>
-            <p className="text-text-secondary text-sm break-words">
-              {record.configuration.agentName ??
-                record.configuration.agentId ??
-                record.configuration.endpoint}{' '}
-              · {record.configuration.model}
-            </p>
-            <time dateTime={record.createdAt}>{new Date(record.createdAt).toLocaleString()}</time>
-            <p>
-              {localize('com_test_elapsed', { ms: record.elapsedMs })}
-              {record.tokens != null
-                ? ` · ${localize('com_activity_total_tokens')}: ${record.tokens}`
-                : ''}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setSelected(record.id)}>
-                {localize('com_test_view')}
-              </Button>
+      <div
+        className={
+          selected ? 'grid items-start gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]' : 'grid gap-5'
+        }
+      >
+        <ul className={selected ? 'space-y-3' : 'grid gap-3 md:grid-cols-2 xl:grid-cols-3'}>
+          {records.data?.items.map((record) => (
+            <li
+              key={record.id}
+              className="border-border-light flex min-w-0 flex-col gap-3 rounded-xl border p-4"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <h3 className="font-semibold break-words">{record.title}</h3>
+                <p className="text-text-secondary truncate text-sm">
+                  {record.configuration.agentName ??
+                    record.configuration.agentId ??
+                    record.configuration.endpoint}{' '}
+                  · {record.configuration.model}
+                </p>
+              </div>
+              <div className="text-text-secondary flex flex-wrap items-center justify-between gap-2 text-xs">
+                <time dateTime={record.createdAt}>
+                  {new Date(record.createdAt).toLocaleString()}
+                </time>
+                <span>
+                  {localize('com_test_elapsed', { ms: record.elapsedMs })}
+                  {record.tokens != null &&
+                    ` · ${localize('com_activity_total_tokens')}: ${record.tokens.toLocaleString()}`}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <Button
+                  variant={selected === record.id ? 'secondary' : 'outline'}
+                  size="sm"
+                  aria-pressed={selected === record.id}
+                  onClick={() => patch({ selected: record.id })}
+                >
+                  {localize('com_test_view')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={remove.isLoading}
+                  onClick={() => {
+                    remove.reset();
+                    patch({ confirm: record.id });
+                  }}
+                >
+                  {localize('com_ui_delete')}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {selected && (
+          <section
+            aria-label={localize('com_test_view')}
+            className="border-border-light min-w-0 space-y-4 rounded-xl border p-4 sm:p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="min-w-0 text-lg font-semibold break-words">
+                {detail.data?.title ?? localize('com_test_view')}
+              </h3>
               <Button
-                variant="outline"
-                disabled={remove.isLoading}
-                onClick={() => {
-                  remove.reset();
-                  setConfirm(record.id);
-                }}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={localize('com_ui_close')}
+                onClick={() => patch({ selected: '' })}
               >
-                {localize('com_ui_delete')}
+                <X size={16} aria-hidden="true" />
               </Button>
             </div>
-            {confirm === record.id && (
-              <div
-                role="group"
-                aria-label={localize('com_test_delete_confirm')}
-                className="space-y-2"
-              >
-                <p>{localize('com_test_delete_confirm')}</p>
-                {remove.isError && <p role="alert">{localize('com_test_history_failed')}</p>}
-                <Button
-                  variant="outline"
-                  disabled={remove.isLoading}
-                  onClick={() => setConfirm('')}
-                >
-                  {localize('com_ui_cancel')}
-                </Button>
-                <Button disabled={remove.isLoading} onClick={() => remove.mutate(record.id)}>
-                  {localize('com_ui_confirm')}
+            {detail.isLoading && (
+              <div role="status" className="flex items-center gap-2">
+                <Spinner size={20} />
+                {localize('com_ui_loading')}
+              </div>
+            )}
+            {detail.isError && (
+              <div role="alert" className="space-y-2">
+                <p>{localize('com_test_history_failed')}</p>
+                <Button variant="outline" onClick={() => void detail.refetch()}>
+                  {localize('com_ui_retry')}
                 </Button>
               </div>
             )}
-          </li>
-        ))}
-      </ul>
-      <div className="flex justify-end gap-2">
-        <Button
-          variant="outline"
-          disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - (records.data?.limit ?? 20)))}
-        >
-          {localize('com_ui_prev')}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={!records.data || offset + records.data.limit >= records.data.total}
-          onClick={() => setOffset(offset + (records.data?.limit ?? 20))}
-        >
-          {localize('com_ui_next')}
-        </Button>
+            {detail.data && (
+              <>
+                <div className="space-y-2">
+                  <Button
+                    onClick={() => {
+                      const value = detail.data!;
+                      const target = value.configuration.agentId
+                        ? { agentId: value.configuration.agentId }
+                        : {
+                            endpoint: value.configuration.endpoint,
+                            model: value.configuration.model,
+                          };
+                      transfer(value.prompt, value.title, target);
+                    }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <FlaskConical size={16} aria-hidden="true" />
+                      {localize('com_workspace_reuse_input')}
+                    </span>
+                  </Button>
+                  <p className="text-text-secondary text-xs">
+                    {localize('com_workspace_reuse_help')}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="text-sm font-medium">{localize('com_test_input')}</h4>
+                  <p className="bg-surface-secondary rounded-lg p-4 text-sm leading-relaxed break-words whitespace-pre-wrap">
+                    {detail.data.prompt}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-sm font-medium">{localize('com_test_output')}</h4>
+                    <Copy text={detail.data.output} />
+                  </div>
+                  <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                    {detail.data.output}
+                  </p>
+                </div>
+                <div className="border-border-light space-y-2 border-t pt-4">
+                  <h4 className="text-sm font-medium">
+                    {localize('com_test_configuration_snapshot')}
+                  </h4>
+                  <p className="text-text-secondary text-sm break-words">
+                    {detail.data.configuration.endpoint} · {detail.data.configuration.model}
+                  </p>
+                  <details>
+                    <summary className="text-text-secondary cursor-pointer text-sm">
+                      {localize('com_workspace_configuration_details')}
+                    </summary>
+                    <pre className="mt-2 overflow-auto text-xs">
+                      {JSON.stringify(detail.data.configuration, null, 2)}
+                    </pre>
+                  </details>
+                </div>
+              </>
+            )}
+          </section>
+        )}
       </div>
-      {selected && (
-        <section
-          className="border-border-light space-y-3 rounded-lg border p-4"
-          aria-label={localize('com_test_view')}
-        >
-          <Button variant="outline" onClick={() => setSelected('')}>
-            {localize('com_ui_close')}
+      {records.data && records.data.total > records.data.limit && (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            disabled={offset === 0}
+            onClick={() => patch({ offset: Math.max(0, offset - records.data!.limit) })}
+          >
+            {localize('com_ui_prev')}
           </Button>
-          {detail.isLoading && (
-            <div role="status">
-              <Spinner size={20} />
-              {localize('com_ui_loading')}
-            </div>
-          )}
-          {detail.isError && (
-            <div role="alert">
-              <p>{localize('com_test_history_failed')}</p>
-              <Button variant="outline" onClick={() => void detail.refetch()}>
-                {localize('com_ui_retry')}
-              </Button>
-            </div>
-          )}
-          {detail.data && (
-            <>
-              <h3 className="font-semibold">{detail.data.title}</h3>
-              <h4>{localize('com_test_input')}</h4>
-              <p className="break-words whitespace-pre-wrap">{detail.data.prompt}</p>
-              <h4>{localize('com_test_output')}</h4>
-              <p className="break-words whitespace-pre-wrap">{detail.data.output}</p>
-              <h4>{localize('com_test_configuration_snapshot')}</h4>
-              <pre className="overflow-auto text-sm">
-                {JSON.stringify(detail.data.configuration, null, 2)}
-              </pre>
-            </>
-          )}
-        </section>
+          <Button
+            variant="outline"
+            disabled={offset + records.data.limit >= records.data.total}
+            onClick={() => patch({ offset: offset + records.data!.limit })}
+          >
+            {localize('com_ui_next')}
+          </Button>
+        </div>
+      )}
+      {confirm && (
+        <Confirm
+          title={localize('com_ui_delete')}
+          description={localize('com_test_delete_confirm')}
+          subject={records.data?.items.find((record) => record.id === confirm)?.title ?? ''}
+          pending={remove.isLoading}
+          error={remove.isError ? localize('com_test_history_failed') : undefined}
+          close={() => patch({ confirm: '' })}
+          confirm={() => remove.mutate(confirm)}
+        />
       )}
     </section>
   );

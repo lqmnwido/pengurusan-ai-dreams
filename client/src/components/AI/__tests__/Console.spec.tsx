@@ -9,12 +9,13 @@ import { consoleModules, getConsoleLinks, getConsoleModule, getModelTestPath } f
 import Console from '~/routes/Console';
 
 let mockRole: string;
+let mockSuperAdmin = false;
 const mockLinks: NavLink[] = [];
 const mockStartup = { isLoading: false, isError: false, data: {}, refetch: jest.fn() };
 const mockEndpoints = { isLoading: false, isError: false, data: {}, refetch: jest.fn() };
 
 jest.mock('~/hooks', () => ({
-  useAuthContext: () => ({ user: { role: mockRole } }),
+  useAuthContext: () => ({ user: { role: mockRole, isSuperAdmin: mockSuperAdmin } }),
   useLocalize: () => (key: string) => key,
   useHasAccess: () => false,
 }));
@@ -38,6 +39,7 @@ jest.mock('~/Providers', () => ({
   ActivePanelProvider: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock('~/components/Chat/Menus/OpenSidebar', () => ({ __esModule: true, default: () => null }));
+jest.mock('../Parameters', () => () => <div>{'Model parameters'}</div>);
 jest.mock('../Models', () => ({ __esModule: true, default: () => <div>{'Model catalogue'}</div> }));
 jest.mock('../Access', () => ({ __esModule: true, default: () => <div>{'API credentials'}</div> }));
 
@@ -53,6 +55,7 @@ function setup(path: string) {
 
 beforeEach(() => {
   mockRole = SystemRoles.USER;
+  mockSuperAdmin = false;
   mockLinks.length = 0;
   mockStartup.isLoading = false;
   mockStartup.isError = false;
@@ -61,6 +64,11 @@ beforeEach(() => {
 });
 
 describe('five-module AI console', () => {
+  it('opens parameters without a chat sidebar link', async () => {
+    setup('/ai/configuration/parameters');
+    expect(await screen.findByText('Model parameters')).toBeVisible();
+  });
+
   it('groups existing panels into exactly five modules and preserves personal chat features', () => {
     const links = getConsoleLinks([
       { id: 'conversations', title: 'com_ui_chat_history', icon: Wrench },
@@ -77,6 +85,9 @@ describe('five-module AI console', () => {
       'memories',
     ]);
     expect(consoleModules).toHaveLength(5);
+    expect(consoleModules[0].sections.some((section) => section.id === 'pipelines')).toBe(true);
+    expect(consoleModules[0].sections.some((section) => section.id === 'schedules')).toBe(false);
+    expect(getConsoleModule('/control/schedules')).toBe('configuration');
     expect(getConsoleModule('/ai/configuration/tools')).toBe('configuration');
     expect(getConsoleModule('/control/mcp-builder')).toBe('configuration');
     expect(getConsoleModule('/prompts/existing')).toBe('prompts');
@@ -92,6 +103,25 @@ describe('five-module AI console', () => {
     expect(screen.getByRole('status')).toHaveTextContent('com_nav_page_unavailable');
   });
 
+  it.each(['users', 'permissions'])('keeps ordinary admins out of %s', (section) => {
+    mockRole = SystemRoles.ADMIN;
+    setup('/ai/access/' + section);
+    expect(screen.getByRole('status')).toHaveTextContent('com_nav_page_unavailable');
+    expect(screen.queryByRole('link', { name: 'com_ai_admin_title' })).not.toBeInTheDocument();
+  });
+  it('keeps admin operations and user management available to super admins', async () => {
+    mockRole = SystemRoles.ADMIN;
+    mockSuperAdmin = true;
+    mockLinks.push({
+      id: 'user-roles',
+      title: 'com_ai_admin_title',
+      icon: Wrench,
+      Component: () => <div>{'Manage accounts'}</div>,
+    });
+    setup('/ai/access/users');
+    expect(await screen.findByText('Manage accounts')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'com_ai_permissions' })).toBeVisible();
+  });
   it('allows admins to open Operations even when User Activity is disabled', () => {
     mockRole = SystemRoles.ADMIN;
     setup('/ai/configuration/operations');
@@ -169,4 +199,12 @@ describe('five-module AI console', () => {
     expect(query.get('endpoint')).toBe('ANM & Vision');
     expect(query.get('model')).toBe('Qwen/Qwen2.5-VL-7B-Instruct');
   });
+});
+
+it('redirects the old configuration schedules URL to Pipeline', async () => {
+  setup('/ai/configuration/schedules');
+  expect(await screen.findByRole('link', { name: 'com_pipeline_title' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 });

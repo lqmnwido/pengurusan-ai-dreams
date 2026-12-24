@@ -19,19 +19,19 @@ const MAX_CURSOR_LENGTH = 512;
  */
 export type AgentManagementCreate = Omit<
   z.output<typeof agentCreateSchema>,
-  'model' | 'instructionsPrompt'
+  'model' | 'instructionsPrompt' | 'pipelineId'
 > & {
   model: string;
 };
 type AgentManagementCreateInput = Omit<
   z.input<typeof agentCreateSchema>,
-  'model' | 'instructionsPrompt'
+  'model' | 'instructionsPrompt' | 'pipelineId'
 > & {
   model: string;
 };
 export type AgentManagementUpdate = Omit<
   z.output<typeof agentUpdateSchema>,
-  'name' | 'description' | 'instructions' | 'model' | 'avatar' | 'instructionsPrompt'
+  'name' | 'description' | 'instructions' | 'model' | 'avatar' | 'instructionsPrompt' | 'pipelineId'
 > & {
   name?: string;
   description?: string;
@@ -45,7 +45,7 @@ export type AgentManagementList = {
 };
 export type AgentManagementResponse = Omit<
   z.output<typeof agentUpdateSchema>,
-  'provider' | 'model' | 'instructionsPrompt'
+  'provider' | 'model' | 'instructionsPrompt' | 'pipelineId'
 > & {
   id: string;
   provider: string;
@@ -107,9 +107,12 @@ export type AgentManagementError = {
 export const agentManagementCreateSchema: z.ZodType<
   AgentManagementCreate,
   AgentManagementCreateInput
-> = agentCreateSchema.omit({ instructionsPrompt: true }).extend({ model: z.string() }).strict();
+> = agentCreateSchema
+  .omit({ instructionsPrompt: true, pipelineId: true })
+  .extend({ model: z.string() })
+  .strict();
 export const agentManagementUpdateSchema: z.ZodType<AgentManagementUpdate> = agentUpdateSchema
-  .omit({ instructionsPrompt: true })
+  .omit({ instructionsPrompt: true, pipelineId: true })
   .extend({
     name: z.string().optional(),
     description: z.string().optional(),
@@ -184,7 +187,7 @@ const agentManagementSubagentsResponseSchema: z.ZodType<AgentSubagentsConfig | u
 /** The externally supported Agent shape. Persistence and ownership fields are intentionally
  *  absent, and so is `instructionsPrompt` — see the note above `agentManagementCreateSchema`. */
 export const agentManagementResponseSchema: z.ZodType<AgentManagementResponse> = agentUpdateSchema
-  .omit({ instructionsPrompt: true })
+  .omit({ instructionsPrompt: true, pipelineId: true })
   .extend({
     id: z.string().min(1),
     provider: z.string(),

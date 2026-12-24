@@ -59,5 +59,10 @@ export function sanitizeUserForResponse(
     }
   }
 
+  // Authentication adds this request-scoped flag outside the persisted user schema.
+  if ('isSuperAdmin' in user) {
+    publicUser.isSuperAdmin = user.isSuperAdmin === true;
+  }
+
   return publicUser;
 }

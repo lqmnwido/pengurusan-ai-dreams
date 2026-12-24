@@ -13,14 +13,14 @@ const {
   remoteAgentsPermissionsSchema,
   skillPermissionsSchema,
 } = require('librechat-data-provider');
-const { createRolePermissionsUpdateHandler } = require('@librechat/api');
+const { requireSuperAdmin, createRolePermissionsUpdateHandler } = require('@librechat/api');
 const { hasCapability, requireCapability } = require('~/server/middleware/roles/capabilities');
 const { updateRoleByName, getRoleByName, recordAuditEntry } = require('~/models');
 const { requireJwtAuth } = require('~/server/middleware');
 
 const router = express.Router();
 router.use(requireJwtAuth);
-const manageRoles = requireCapability(SystemCapabilities.MANAGE_ROLES);
+const manageRoles = [requireSuperAdmin, requireCapability(SystemCapabilities.MANAGE_ROLES)];
 
 /**
  * Permission configuration mapping

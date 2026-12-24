@@ -52,6 +52,7 @@ export interface IAgent extends Omit<Document, 'model'> {
   git_identity?: AgentGitIdentity | null;
   /** Replaces inline instructions with a linked prompt group revision. */
   instructionsPrompt?: AgentInstructionsPrompt | null;
+  pipelineId?: string;
   /** @deprecated Use edges instead */
   agent_ids?: string[];
   edges?: GraphEdge[];

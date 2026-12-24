@@ -18,7 +18,7 @@ export default function Models({ testing = false }: { testing?: boolean }) {
     );
   }
   return (
-    <div className="mx-auto w-full max-w-7xl">
+    <div className="w-full">
       <Suspense fallback={null}>
         <Providers />
       </Suspense>

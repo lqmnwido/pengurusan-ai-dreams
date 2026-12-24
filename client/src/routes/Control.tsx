@@ -39,6 +39,10 @@ export default function Control() {
     heading.current?.focus();
   }, [panelId]);
 
+  if (panelId === 'schedules') {
+    return <Navigate to="/ai/configuration/pipelines" replace />;
+  }
+
   if (panelId === 'conversations') {
     return <Navigate to="/c/new" replace />;
   }

@@ -1,7 +1,8 @@
 import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
 import { dataService } from 'librechat-data-provider';
-import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AgentTest from '../AgentTest';
 
 const choices = [
@@ -9,7 +10,10 @@ const choices = [
   { id: 'agent_two', name: 'Two' },
 ];
 const mockList = { data: { data: choices }, isError: false, isLoading: false, refetch: jest.fn() };
-jest.mock('~/hooks', () => ({ useLocalize: () => (key: string) => key }));
+jest.mock('~/hooks', () => ({
+  useLocalize: () => (key: string) => key,
+  useAuthContext: () => ({ user: { id: 'owner' } }),
+}));
 jest.mock('~/data-provider', () => ({
   useListAgentsQuery: () => mockList,
   useGetAgentByIdQuery: (id: string) => ({
@@ -35,8 +39,10 @@ it('loads available agents, posts only the prompt and selected ID, and clears th
     .mocked(dataService.testAgent)
     .mockResolvedValue({ output: 'answer', tokens: 7, elapsedMs: 100 });
   setup();
+  const user = userEvent.setup();
   const select = screen.getByRole('combobox');
-  fireEvent.change(select, { target: { value: 'agent_one' } });
+  await user.click(select);
+  await user.click(await screen.findByRole('option', { name: 'One' }));
   expect(screen.getByText('demo')).toBeInTheDocument();
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'question' } });
   fireEvent.click(screen.getByRole('button', { name: 'com_ai_test_model' }));
@@ -46,7 +52,14 @@ it('loads available agents, posts only the prompt and selected ID, and clears th
     'question',
     expect.any(AbortSignal),
   );
-  fireEvent.change(select, { target: { value: 'agent_two' } });
+  await waitFor(() =>
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false'),
+  );
+  await user.click(screen.getByRole('combobox'));
+  const search = await screen.findByRole('combobox', { name: 'com_workspace_search_agents' });
+  await user.clear(search);
+  await user.type(search, 'Two');
+  await user.click(await screen.findByRole('option', { name: 'Two' }));
   expect(screen.queryByText('answer')).not.toBeInTheDocument();
   expect(screen.getByRole('textbox')).toHaveValue('');
 });

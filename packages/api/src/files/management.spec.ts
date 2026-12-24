@@ -52,6 +52,7 @@ beforeEach(async () => {
   await Promise.all([
     mongoose.models.AiDataset.deleteMany({}),
     mongoose.models.AiSavedTest.deleteMany({}),
+    mongoose.models.AiDatasetFolder.deleteMany({}),
   ]);
 });
 afterAll(async () => {
@@ -141,4 +142,45 @@ it('bounds saved text and sanitizes operational failures', async () => {
   expect(response.body).toEqual({ code: 'AI_MANAGEMENT_UNAVAILABLE' });
   expect(JSON.stringify(response.body)).not.toContain('secret');
   failure.mockRestore();
+});
+
+it('creates folders and filters saved categories and nested paths without crossing scope', async () => {
+  const api = app();
+  await request(api).post('/datasets/folders').send({ path: 'Finance/Empty' }).expect(201);
+  await request(api)
+    .post('/datasets')
+    .send({ ...dataset, folder: 'Finance/Policies', category: 'Governance' })
+    .expect(201);
+  const organization = (await request(api).get('/datasets/organization').expect(200)).body;
+  expect(organization.folders).toEqual(
+    expect.arrayContaining([
+      { path: 'Finance/Empty', count: 0 },
+      { path: 'Finance/Policies', count: 1 },
+    ]),
+  );
+  expect(
+    (
+      await request(api)
+        .get('/datasets')
+        .query({ folder: 'Finance', category: 'Governance', q: 'policies' })
+        .expect(200)
+    ).body.total,
+  ).toBe(1);
+  expect(
+    (await request(api).get('/datasets/organization').set('x-tenant', 'other').expect(200)).body
+      .total,
+  ).toBe(0);
+  await request(api).delete('/datasets/folders').query({ path: 'Finance' }).expect(409);
+  await request(api).delete('/datasets/folders').query({ path: 'Finance/Empty' }).expect(204);
+  await request(api).post('/datasets/folders').send({ path: '../private' }).expect(400);
+  await request(api)
+    .post('/datasets')
+    .send({ ...dataset, folder: 'A//B' })
+    .expect(400);
+  await request(api).get('/datasets').query({ folder: 'A/../B' }).expect(400);
+  await request(api)
+    .post('/datasets/folders')
+    .set('x-user', 'anonymous')
+    .send({ path: 'Private' })
+    .expect(401);
 });

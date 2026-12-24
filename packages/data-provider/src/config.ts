@@ -44,6 +44,7 @@ import { modelCapabilitySchema, modelConnectionSchema } from './modelCapabilitie
 import { modelDetectionConfigSchema } from './metadata';
 import { playgroundConfigSchema } from './playground';
 import { modelInstallConfigSchema } from './install';
+import { pipelinesConfigSchema } from './pipeline';
 import { knowledgeBaseSchema } from './knowledge';
 import { partialWithoutDefaults } from './zod';
 
@@ -5039,6 +5040,7 @@ export const configSchema = z.object({
   /** Maximum rows an explicitly limited GET /files request may return. */
   fileListLimit: z.number().int().positive().default(100),
   knowledgeBase: knowledgeBaseSchema.optional(),
+  pipelines: pipelinesConfigSchema.optional(),
   userActivity: z
     .object({
       enabled: z.boolean().default(false),

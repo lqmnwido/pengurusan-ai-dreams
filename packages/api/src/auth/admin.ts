@@ -83,3 +83,18 @@ export function withConfiguredAdmin(
         });
     });
 }
+
+/** Only the authenticated, operator-bound ADMIN may manage accounts and their privileges. */
+export const requireSuperAdmin: RequestHandler = (req, res, next) => {
+  if (
+    !req.user ||
+    !('role' in req.user) ||
+    req.user.role !== SystemRoles.ADMIN ||
+    !('isSuperAdmin' in req.user) ||
+    req.user.isSuperAdmin !== true
+  ) {
+    res.status(403).json({ code: 'SUPER_ADMIN_REQUIRED' });
+    return;
+  }
+  next();
+};

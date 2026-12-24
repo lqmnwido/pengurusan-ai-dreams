@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { atom, useAtom } from 'jotai';
+import { useSearchParams } from 'react-router-dom';
 import { ShieldCheck, UsersRound, UserRound } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { dataService, MutationKeys, QueryKeys, SystemRoles } from 'librechat-data-provider';
@@ -6,6 +8,7 @@ import { Button, Dropdown, Tabs, TabsList, TabsTrigger, TabsContent } from '@lib
 import type { AdminAiUser, AdminAiRole } from 'librechat-data-provider';
 import { Failure, Loading, SearchForm, Pages, Person, mutationError } from './access/common';
 import { useAuthContext, useLocalize } from '~/hooks';
+import Heading from './workspace/Heading';
 import Groups from './access/Groups';
 import Roles from './access/Roles';
 
@@ -20,8 +23,9 @@ function RolePicker({
 }) {
   const localize = useLocalize();
   const client = useQueryClient();
-  const [draft, setDraft] = useState(person.role);
-  useEffect(() => setDraft(person.role), [person.role]);
+  const state = useMemo(() => atom(person.role), [person.role]);
+  const [draft, setDraft] = useAtom(state);
+
   const assign = useMutation(
     [MutationKeys.adminAiRole, person.id],
     () =>
@@ -109,10 +113,15 @@ function RolePicker({
 export default function Users() {
   const localize = useLocalize();
   const { user } = useAuthContext();
-  const [offset, setOffset] = useState(0);
-  const [search, setSearch] = useState('');
-  const [notice, setNotice] = useState(false);
-  const enabled = user?.role === SystemRoles.ADMIN;
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('tab');
+  const tab = requested === 'roles' || requested === 'groups' ? requested : 'users';
+  const state = useMemo(() => atom({ offset: 0, search: '', notice: false }), []);
+  const [{ offset, search, notice }, setState] = useAtom(state);
+  const setOffset = (offset: number) => setState((current) => ({ ...current, offset }));
+  const setSearch = (search: string) => setState((current) => ({ ...current, search }));
+  const setNotice = (notice: boolean) => setState((current) => ({ ...current, notice }));
+  const enabled = user?.role === SystemRoles.ADMIN && user.isSuperAdmin === true;
   const users = useQuery(
     [QueryKeys.adminAiUsers, user?.id, offset, search],
     () => dataService.getAdminAiUsers(offset, search),
@@ -147,22 +156,17 @@ export default function Users() {
       aria-label={localize('com_ai_admin_title')}
       className="mx-auto w-full max-w-7xl space-y-6"
     >
-      <header className="space-y-2">
-        <h2 className="text-2xl font-semibold tracking-tight">{localize('com_access_title')}</h2>
-        <p className="text-text-secondary max-w-3xl text-sm">
-          {localize('com_access_description')}
-        </p>
-      </header>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <Heading
+        title={localize('com_access_title')}
+        description={localize('com_access_description')}
+      />
+      <dl className="border-border-light flex flex-wrap items-center gap-x-6 gap-y-3 border-b pb-4">
         {stats.map(({ title, icon: Icon, total }) => (
-          <div
-            key={title}
-            className="border-border-light flex items-center gap-3 rounded-lg border p-4"
-          >
+          <div key={title} className="flex items-center gap-2">
             <Icon aria-hidden className="text-text-secondary size-5" />
             <div>
               <dt className="text-text-secondary text-sm">{localize(title)}</dt>
-              <dd className="text-2xl font-semibold tabular-nums">{total ?? '—'}</dd>
+              <dd className="text-lg font-semibold tabular-nums">{total ?? '—'}</dd>
             </div>
           </div>
         ))}
@@ -172,7 +176,16 @@ export default function Users() {
           {localize('com_access_saved')}
         </p>
       )}
-      <Tabs defaultValue="users" onValueChange={() => setNotice(false)}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setNotice(false);
+          const next = new URLSearchParams(params);
+          if (value === 'users') next.delete('tab');
+          else next.set('tab', value);
+          setParams(next);
+        }}
+      >
         <TabsList aria-label={localize('com_access_title')}>
           <TabsTrigger value="users">{localize('com_access_users')}</TabsTrigger>
           <TabsTrigger value="roles">{localize('com_access_roles')}</TabsTrigger>

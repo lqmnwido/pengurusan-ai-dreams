@@ -10,6 +10,8 @@ export interface ApiServiceMethods {
     tenantId: string | undefined,
     agentId: string,
   ): Promise<{ resourceId: string } | null>;
+  getApiService(scope: ServiceScope, id: string, revision: number): Promise<ApiService | null>;
+  deleteApiService(scope: ServiceScope, id: string, revision: number): Promise<boolean>;
   listApiServices(scope: ServiceScope): Promise<ApiService[]>;
   saveApiService(
     scope: ServiceScope,
@@ -22,6 +24,7 @@ export interface ApiServiceMethods {
     id: string,
     revision: number,
     publish: boolean,
+    loaded?: ApiService,
   ): Promise<ServiceWriteResult>;
   findPublishedApiService(
     tenantId: string | undefined,
@@ -39,6 +42,7 @@ const draftFields = {
   agentId: { type: String, required: true },
   method: { type: String, enum: ['GET', 'POST'], required: true },
   slug: { type: String, required: true },
+  contract: { type: Schema.Types.Mixed, default: undefined },
 };
 export function createApiServiceMethods(mongoose: typeof import('mongoose')): ApiServiceMethods {
   const schema = new Schema<StoredService>(
@@ -69,6 +73,16 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
         .select('_id')
         .lean<{ _id: { toString(): string } }>();
       return agent ? { resourceId: agent._id.toString() } : null;
+    },
+    async getApiService(scope, id, revision) {
+      const record = await Service.findOne({ ...filter(scope), id, revision }).lean();
+      return record ? apiServiceSchema.parse(record) : null;
+    },
+    async deleteApiService(scope, id, revision) {
+      return (
+        (await Service.deleteOne({ ...filter(scope), id, revision, published: null }))
+          .deletedCount === 1
+      );
     },
     async listApiServices(scope) {
       const records = await Service.find(filter(scope)).sort({ createdAt: -1 }).lean();
@@ -108,13 +122,15 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
         throw error;
       }
     },
-    async publishApiService(scope, id, revision, publish) {
-      const current = await Service.findOne({
-        ...filter(scope),
-        id,
-        revision,
-      }).lean<StoredService>();
-      if (!current) return conflict();
+    async publishApiService(scope, id, revision, publish, loaded) {
+      const current =
+        loaded ??
+        (await Service.findOne({
+          ...filter(scope),
+          id,
+          revision,
+        }).lean<StoredService>());
+      if (!current || current.id !== id || current.revision !== revision) return conflict();
       const record = await Service.findOneAndUpdate(
         { ...filter(scope), id, revision },
         {

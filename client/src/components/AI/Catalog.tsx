@@ -19,6 +19,7 @@ import type { TranslationKeys } from '~/hooks';
 import { useModelCatalog } from '~/data-provider/Endpoints/models';
 import { categoryLabels } from './categories';
 import { getModelTestPath } from './modules';
+import Heading from './workspace/Heading';
 import useMetadata from './useMetadata';
 import { useLocalize } from '~/hooks';
 
@@ -155,6 +156,13 @@ export default function Catalog({ controls }: { controls?: ModelControls }) {
 
   return (
     <section className="space-y-5" aria-label={localize('com_ai_models')}>
+      <Heading
+        title={localize('com_ai_models')}
+        description={localize(
+          controls ? 'com_workspace_models_help' : 'com_workspace_choose_model_help',
+        )}
+        count={models.length}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <FilterInput
           inputId="ai-model-search"
@@ -338,10 +346,15 @@ export default function Catalog({ controls }: { controls?: ModelControls }) {
                             <div className="flex flex-wrap justify-end gap-1 lg:flex-nowrap">
                               {entry.listed &&
                                 !entry.provider?.models.disabled?.includes(entry.id) &&
-                                entry.detection.capabilities.includes('text') && (
+                                (entry.detection.capabilities.includes('text') ||
+                                  entry.detection.capabilities.length === 0) && (
                                   <Button asChild variant="outline" size="sm">
                                     <Link to={getModelTestPath(entry.endpoint, entry.id)}>
-                                      {localize('com_ai_test_model')}
+                                      {localize(
+                                        entry.detection.capabilities.includes('text')
+                                          ? 'com_ai_test_model'
+                                          : 'com_workspace_try_model',
+                                      )}
                                     </Link>
                                   </Button>
                                 )}

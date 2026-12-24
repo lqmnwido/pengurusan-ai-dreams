@@ -35,6 +35,7 @@ router.use(
 );
 router.get('/', handlers.list);
 router.put('/:id', handlers.save);
+router.delete('/:id', handlers.remove);
 router.post('/:id/publish', handlers.publish);
 router.post('/:id/unpublish', handlers.publish);
 module.exports = { router, handlers };

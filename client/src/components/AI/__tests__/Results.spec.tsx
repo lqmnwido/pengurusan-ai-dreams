@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { dataService } from 'librechat-data-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -37,7 +38,7 @@ function setup(node: ReactElement) {
         })
       }
     >
-      {node}
+      <MemoryRouter>{node}</MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -71,6 +72,7 @@ it('reopens a persisted result with its input, output and configuration snapshot
   setup(<Results />);
   fireEvent.click(await screen.findByRole('button', { name: 'com_test_view' }));
   expect(await screen.findByText('Answer')).toBeInTheDocument();
+  expect(screen.getByText(/com_activity_total_tokens: 4/)).toBeInTheDocument();
   expect(screen.getByText('Question')).toBeInTheDocument();
   expect(dataService.getSavedTest).toHaveBeenCalledWith(value.id);
 });

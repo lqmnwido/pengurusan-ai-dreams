@@ -1,4 +1,5 @@
-const { logger } = require('@librechat/data-schemas');
+const mongoose = require('mongoose');
+const { logger, createPipelineStorage } = require('@librechat/data-schemas');
 const { createContentAggregator, GraphNodeKeys } = require('@librechat/agents');
 const {
   resolveSender,
@@ -9,6 +10,8 @@ const {
   loadSkillStates,
   resolveInitializationProjectContext,
   initializeAgent,
+  initializePipeline,
+  resolvePipeline,
   primeInvokedSkillsForProfiles,
   createWorkspaceAttachmentPrimer,
   validateAgentModel,
@@ -368,25 +371,24 @@ const initializeClientWithProvider = async ({
   const primaryAgentPromise = endpointOption.agent;
   /** Each validation, including handoff and subagents, loads only its agent's provider models. */
   const getEndpointModels = (endpoint) => getEndpointModelsConfig(req, endpoint);
-  const validatedPrimaryAgentPromise = Promise.resolve(primaryAgentPromise).then(
-    async (primaryAgent) => {
-      if (!primaryAgent) {
-        throw new Error('Agent not found');
-      }
-
-      const validationResult = await validateAgentModel({
+  const validatedPrimaryAgentPromise = Promise.resolve(primaryAgentPromise).then((agent) =>
+    resolvePipeline(
+      {
         req,
         res,
+        agent,
         getEndpointModels,
         logViolation,
-        agent: primaryAgent,
-      });
-      if (!validationResult.isValid) {
-        throw new Error(validationResult.error?.message);
-      }
-
-      return primaryAgent;
-    },
+        user: req.user,
+        config: appConfig?.pipelines,
+      },
+      {
+        validate: validateAgentModel,
+        storage: () => createPipelineStorage(mongoose),
+        getAgent: db.getAgent,
+        checkPermission,
+      },
+    ),
   );
 
   /**
@@ -653,7 +655,7 @@ const initializeClientWithProvider = async ({
     editableSkillIds,
     skillCreateAllowed,
     { skillStates, defaultActiveOnShare },
-    primaryAgent,
+    [primaryAgent, ...remainingSteps],
     requestConversation,
     chatProjectContext,
     toolRoleGrants,
@@ -790,7 +792,7 @@ const initializeClientWithProvider = async ({
     skillsCapabilityEnabled,
     ephemeralSkillsToggle,
   });
-  const primaryConfig = await initializeAgent(
+  const { primary: primaryConfig, edges: pipelineEdges } = await initializePipeline(
     {
       useChatProjectContext: true,
       req,
@@ -846,6 +848,9 @@ const initializeClientWithProvider = async ({
       updateFile: db.updateFile,
       getRoleByName: db.getRoleByName,
     },
+    remainingSteps,
+    agentConfigs,
+    initializeAgent,
   );
 
   /** Price emitted usage with the primary agent's resolved endpoint config so
@@ -968,7 +973,7 @@ const initializeClientWithProvider = async ({
   }
 
   let userMCPAuthMap = discoveredMCPAuthMap;
-  let edges = discoveredEdges;
+  let edges = discoveredEdges.concat(pipelineEdges);
 
   /** Multi-Convo: Process addedConvo for parallel agent execution */
   const { userMCPAuthMap: updatedMCPAuthMap } = await processAddedConvo({

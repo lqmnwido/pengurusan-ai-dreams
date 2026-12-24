@@ -56,13 +56,14 @@ import type {
 } from './admin';
 import type { TInsightsAccessResponse, TInsightsParams, TInsightsResponse } from './types/insights';
 import type { ScheduleMCPConsentView, ConfirmScheduleMCPConsent } from './types/scheduleConsent';
+import type { DatasetInput, DatasetFilters, SavedTestInput } from './management';
 import type { ModelMetadataRequest, ModelMetadataResponse } from './metadata';
 import type { CodeSetupAttempt, CodeSetupApprovalRequest } from './codeSetup';
 import type { ModelSettings, ModelSettingsWrite } from './modelSettings';
 import type { PlaygroundRequest, PlaygroundResult } from './playground';
-import type { DatasetInput, SavedTestInput } from './management';
 import type { ApiService, ApiServiceWrite } from './services';
 import type { TFileConfig } from './file-config';
+import type { PipelineInput } from './pipeline';
 import type * as tl from './types/tools';
 import type * as t from './types';
 import {
@@ -72,23 +73,25 @@ import {
   ModelSettingsPartialError,
 } from './modelSettings';
 import {
+  datasetSchema,
+  datasetOrganizationSchema,
+  managementPageSchema,
+  savedTestSchema,
+  savedTestSummarySchema,
+} from './management';
+import {
   adminUserPageSchema,
   adminRolePageSchema,
   adminGroupPageSchema,
   adminGroupMemberPageSchema,
 } from './admin';
 import {
-  datasetSchema,
-  managementPageSchema,
-  savedTestSchema,
-  savedTestSummarySchema,
-} from './management';
-import {
   responseReviewDecisionReceiptSchema,
   responseCancelReceiptSchema,
 } from './types/responseReview';
 import { codeSetupAttemptSchema, codeSetupApprovalRequestSchema } from './codeSetup';
 import { TOOL_CALL_PREVIEWS_PARAM, TOOL_CALL_PREVIEWS_VERSION } from './previews';
+import { pipelineSchema, pipelinesConfigSchema } from './pipeline';
 import { modelMetadataResponseSchema } from './metadata';
 import * as permissions from './accessPermissions';
 import { setClientLimits } from './clientLimits';
@@ -2332,6 +2335,11 @@ export async function getApiServices(): Promise<ApiService[]> {
 export async function saveApiService(id: string, body: ApiServiceWrite): Promise<ApiService> {
   return apiServiceSchema.parse(await request.put(endpoints.apiService(id), body));
 }
+export function deleteApiService(id: string, revision: number): Promise<void> {
+  return request.delete(
+    `${endpoints.apiService(id)}?revision=${encodeURIComponent(String(revision))}`,
+  );
+}
 export async function publishApiService(
   id: string,
   revision: number,
@@ -2379,9 +2387,16 @@ export async function assignAdminAiRole(input: AdminAiRoleAssignment): Promise<v
   await request.post(endpoints.adminAiRoleMembers(input.role), { userId: input.userId });
 }
 
-export async function listDatasets(offset = 0) {
+export async function getDatasetOrganization() {
+  return datasetOrganizationSchema.parse(await request.get(endpoints.datasetOrganization()));
+}
+export const createDatasetFolder = (path: string): Promise<{ path: string }> =>
+  request.post(endpoints.datasetFolders(), { path });
+export const deleteDatasetFolder = (path: string): Promise<void> =>
+  request.delete(`${endpoints.datasetFolders()}?${new URLSearchParams({ path })}`);
+export async function listDatasets(offset = 0, filters: DatasetFilters = {}) {
   return managementPageSchema(datasetSchema).parse(
-    await request.get(`${endpoints.datasets()}?offset=${offset}`),
+    await request.get(endpoints.datasets(), { params: { offset, ...filters } }),
   );
 }
 export async function saveDataset(input: DatasetInput, current?: { id: string; revision: number }) {
@@ -2440,4 +2455,29 @@ export function addAdminAiGroupMember(id: string, userId: string): Promise<void>
 }
 export function removeAdminAiGroupMember(id: string, userId: string): Promise<void> {
   return request.delete(endpoints.adminAiGroupMember(id, userId));
+}
+
+export async function listPipelines(offset = 0) {
+  return managementPageSchema(pipelineSchema)
+    .extend({
+      maxSteps: pipelinesConfigSchema.shape.maxSteps,
+      maxTools: pipelinesConfigSchema.shape.maxTools.optional(),
+    })
+    .parse(await request.get(endpoints.pipelines(), { params: { offset } }));
+}
+export async function savePipeline(
+  input: PipelineInput,
+  current?: { id: string; revision: number },
+) {
+  const result = current
+    ? await request.put(endpoints.pipeline(current.id), { ...input, revision: current.revision })
+    : await request.post(endpoints.pipelines(), input);
+  return pipelineSchema.parse(result);
+}
+export function deletePipeline(id: string, revision: number): Promise<void> {
+  return request.delete(`${endpoints.pipeline(id)}?revision=${revision}`);
+}
+
+export async function getPipeline(id: string) {
+  return pipelineSchema.parse(await request.get(endpoints.pipeline(id)));
 }

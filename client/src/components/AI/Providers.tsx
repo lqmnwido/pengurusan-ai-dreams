@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
+  Dropdown,
   Input,
   Label,
   OGDialog,
@@ -159,30 +160,32 @@ function ProviderForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="provider-runtime">{localize('com_ai_provider_connection')}</Label>
-              <select
-                id="provider-runtime"
-                className="border-border-light bg-surface-primary w-full rounded-md border px-3 py-2"
+              <Label id="provider-runtime-label">{localize('com_ai_provider_connection')}</Label>
+              <Dropdown
+                variant="field"
+                aria-labelledby="provider-runtime-label"
+                ariaLabel={localize('com_ai_provider_connection')}
                 value={draft.modelConnection}
-                onChange={(event) =>
+                options={[
+                  { value: 'ollama', label: 'Ollama' },
+                  { value: 'vllm', label: 'vLLM' },
+                  { value: 'huggingface', label: 'Hugging Face' },
+                  { value: 'custom', label: localize('com_ai_provider_custom') },
+                ]}
+                onChange={(value) => {
+                  const connection = modelConnectionSchema.safeParse(value);
+                  if (!connection.success) return;
                   change({
-                    modelConnection: modelConnectionSchema.parse(event.target.value),
+                    modelConnection: connection.data,
                     ...(!original &&
                     ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:8000/v1'].includes(
                       draft.baseURL,
                     )
-                      ? {
-                          baseURL: runtimeURLs[modelConnectionSchema.parse(event.target.value)],
-                        }
+                      ? { baseURL: runtimeURLs[connection.data] }
                       : {}),
-                  })
-                }
-              >
-                <option value="ollama">{'Ollama'}</option>
-                <option value="vllm">{'vLLM'}</option>
-                <option value="huggingface">{'Hugging Face'}</option>
-                <option value="custom">{localize('com_ai_provider_custom')}</option>
-              </select>
+                  });
+                }}
+              />
             </div>
           </div>
           <div className="space-y-2">

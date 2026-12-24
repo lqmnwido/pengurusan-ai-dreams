@@ -85,3 +85,16 @@ it('does not hide database failures as absence', async () => {
   ).rejects.toThrow('database failed');
   spy.mockRestore();
 });
+
+it('scopes draft deletion to the owner and tenant', async () => {
+  const id = randomUUID();
+  await storage.saveApiService(owner, id, 0, draft);
+  for (const other of [
+    { ...owner, ownerId: 'other' },
+    { ...owner, tenantId: 'other' },
+  ]) {
+    expect(await storage.getApiService(other, id, 1)).toBeNull();
+    expect(await storage.deleteApiService(other, id, 1)).toBe(false);
+  }
+  expect(await storage.deleteApiService(owner, id, 1)).toBe(true);
+});

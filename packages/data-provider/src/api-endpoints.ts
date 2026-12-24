@@ -762,6 +762,8 @@ export const adminAiRoleMembers = (role: string, userId?: string) =>
   `${BASE_URL}/api/admin/roles/${encodeURIComponent(role)}/members${userId ? `/${encodeURIComponent(userId)}` : ''}`;
 
 export const datasets = () => `${BASE_URL}/api/models/datasets`;
+export const datasetOrganization = () => `${datasets()}/organization`;
+export const datasetFolders = () => `${datasets()}/folders`;
 export const dataset = (id: string) => `${datasets()}/${encodeURIComponent(id)}`;
 export const savedTests = () => `${BASE_URL}/api/models/tests`;
 export const savedTest = (id: string) => `${savedTests()}/${encodeURIComponent(id)}`;
@@ -776,3 +778,6 @@ export const adminAiGroupMembers = (id: string, offset = 0) =>
   `${adminAiGroup(id)}/members?limit=20&offset=${encodeURIComponent(String(offset))}`;
 export const adminAiGroupMember = (id: string, userId?: string) =>
   `${adminAiGroup(id)}/members${userId ? `/${encodeURIComponent(userId)}` : ''}`;
+
+export const pipelines = () => `${BASE_URL}/api/models/pipelines`;
+export const pipeline = (id: string) => `${pipelines()}/${encodeURIComponent(id)}`;

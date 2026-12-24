@@ -3,6 +3,8 @@ import { Router } from 'express';
 import { logger } from '@librechat/data-schemas';
 import {
   datasetWriteSchema,
+  datasetFolderSchema,
+  datasetFiltersSchema,
   savedTestInputSchema,
   playgroundConfigSchema,
 } from 'librechat-data-provider';
@@ -51,13 +53,57 @@ export function createDatasetRouter(storage: AiManagementStorage): Router {
     '/',
     boundary(async (req, res, owner) => {
       const offset = offsetSchema.safeParse(req.query.offset);
-      if (!offset.success) {
+      const filters = datasetFiltersSchema.safeParse(req.query);
+      if (!offset.success || !filters.success) {
         fail(res, 400, 'AI_MANAGEMENT_INVALID_INPUT');
         return;
       }
       res.json(
-        await storage.listDatasets(owner, offset.data, req.config!.knowledgeBase!.datasetPageSize),
+        await storage.listDatasets(
+          owner,
+          offset.data,
+          req.config!.knowledgeBase!.datasetPageSize,
+          filters.data,
+        ),
       );
+    }),
+  );
+  router.get(
+    '/organization',
+    boundary(async (_req, res, owner) => {
+      res.json(await storage.getDatasetOrganization(owner));
+    }),
+  );
+  router.post(
+    '/folders',
+    boundary(async (req, res, owner) => {
+      const folder = z
+        .object({ path: datasetFolderSchema.refine((value) => value.length > 0) })
+        .strict()
+        .safeParse(req.body);
+      if (!folder.success) {
+        fail(res, 400, 'AI_MANAGEMENT_INVALID_INPUT');
+        return;
+      }
+      await storage.createDatasetFolder(owner, folder.data.path);
+      res.status(201).json({ path: folder.data.path });
+    }),
+  );
+  router.delete(
+    '/folders',
+    boundary(async (req, res, owner) => {
+      const folder = datasetFolderSchema
+        .refine((value) => value.length > 0)
+        .safeParse(req.query.path);
+      if (!folder.success) {
+        fail(res, 400, 'AI_MANAGEMENT_INVALID_INPUT');
+        return;
+      }
+      if (!(await storage.deleteDatasetFolder(owner, folder.data))) {
+        fail(res, 409, 'DATASET_FOLDER_NOT_EMPTY');
+        return;
+      }
+      res.sendStatus(204);
     }),
   );
   const save = (update: boolean) =>
@@ -80,10 +126,17 @@ export function createDatasetRouter(storage: AiManagementStorage): Router {
         update && id.success && body.data.revision !== undefined
           ? { id: id.data, revision: body.data.revision }
           : undefined;
-      const { name, description, tags, fileIds } = body.data;
+      const { name, description, tags, fileIds, folder, category } = body.data;
       const result = await storage.saveDataset(
         owner,
-        { name, description, tags, fileIds },
+        {
+          name,
+          description,
+          tags,
+          fileIds,
+          ...(folder !== undefined ? { folder } : {}),
+          ...(category !== undefined ? { category } : {}),
+        },
         current,
       );
       if (!result.ok) {

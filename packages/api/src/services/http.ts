@@ -8,14 +8,18 @@ import {
 import type { ApiServiceMethods, ServiceScope, AppConfig } from '@librechat/data-schemas';
 import type { NextFunction, Request, Response } from 'express';
 import { getSafeErrorMetadata } from '~/utils/errors';
+import { applyServiceContract } from './contracts';
 
 type ServiceRequest = Request<Record<string, string>, unknown, unknown> & {
   config?: Pick<AppConfig, 'interfaceConfig'>;
 };
 const userSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   role: z.string().optional(),
-  tenantId: z.string().optional(),
+  tenantId: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
 });
 function getUser(req: ServiceRequest) {
   const result = userSchema.safeParse(req.user);
@@ -56,6 +60,7 @@ export interface ApiServiceHandlers {
   enabled(req: ServiceRequest, res: Response, next: NextFunction): void;
   match(req: ServiceRequest, res: Response, next: NextFunction): void;
   list(req: ServiceRequest, res: Response): Promise<void>;
+  remove(req: ServiceRequest, res: Response): Promise<void>;
   save(req: ServiceRequest, res: Response): Promise<void>;
   publish(req: ServiceRequest, res: Response): Promise<void>;
   prepare(req: ServiceRequest, res: Response, next: NextFunction): Promise<void>;
@@ -93,6 +98,25 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
         return unexpected(res, error);
       }
     },
+    async remove(req: ServiceRequest, res: Response) {
+      const owner = scope(req);
+      if (!owner) return fail(res, 401, 'API_SERVICE_FORBIDDEN');
+      const id = idSchema.safeParse(req.params.id);
+      const revision = z
+        .string()
+        .regex(/^[1-9]\d*$/)
+        .transform(Number)
+        .pipe(z.number().int().safe())
+        .safeParse(req.query.revision);
+      if (!id.success || !revision.success) return fail(res, 400, 'API_SERVICE_INVALID');
+      try {
+        if (!(await deps.storage.deleteApiService(owner, id.data, revision.data)))
+          return fail(res, 409, 'API_SERVICE_CONFLICT');
+        res.status(204).end();
+      } catch (error) {
+        return unexpected(res, error);
+      }
+    },
     async save(req: ServiceRequest, res: Response) {
       const owner = scope(req);
       const id = idSchema.safeParse(req.params.id);
@@ -121,7 +145,7 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
       if (!owner) return fail(res, 401, 'API_SERVICE_FORBIDDEN');
       if (!input.success || !id.success) return fail(res, 400, 'API_SERVICE_INVALID');
       try {
-        const current = (await deps.storage.listApiServices(owner)).find((s) => s.id === id.data);
+        const current = await deps.storage.getApiService(owner, id.data, input.data.revision);
         if (!current || current.revision !== input.data.revision)
           return fail(res, 409, 'API_SERVICE_CONFLICT');
         const publish = req.path.toLowerCase().replace(/\/+$/, '').endsWith('/publish');
@@ -132,6 +156,7 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
           id.data,
           input.data.revision,
           publish,
+          current,
         );
         if (!result.ok) return fail(res, 409, 'API_SERVICE_CONFLICT');
         res.json(result.value);
@@ -149,6 +174,13 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
           req.params.slug,
         );
         if (!published) return fail(res, 404, 'API_SERVICE_NOT_FOUND');
+        if (applyServiceContract(req, res, published)) {
+          if (!res.headersSent) {
+            res.set('Cache-Control', 'no-store');
+            next();
+          }
+          return;
+        }
         if (req.method === 'GET') {
           const input = inputSchema.safeParse(req.query.input);
           if (!input.success) return fail(res, 400, 'API_SERVICE_INPUT_REQUIRED');

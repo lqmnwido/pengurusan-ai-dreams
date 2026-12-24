@@ -78,6 +78,7 @@ beforeAll(async () => {
   });
   app.get('/services', handlers.enabled, handlers.list);
   app.put('/services/:id', handlers.enabled, handlers.save);
+  app.delete('/services/:id', handlers.enabled, handlers.remove);
   app.post('/services/:id/publish', handlers.enabled, handlers.publish);
   app.post('/services/:id/unpublish', handlers.enabled, handlers.publish);
   app.get('/agents/:slug', handlers.match, handlers.enabled, handlers.prepare, (req, res) => {
@@ -175,4 +176,80 @@ it('serves API Services enabled by the actual interface loader', async () => {
   const response = await request(app).get('/services');
   expect(response.status).toBe(200);
   expect(response.body).toEqual([]);
+});
+
+it('only removes the current unpublished revision and releases its route', async () => {
+  const id = randomUUID();
+  const path = '/services/' + id;
+  await request(app).put(path).send({ revision: 0, draft }).expect(200);
+  await request(app).delete(path).expect(400);
+  await request(app)
+    .post(path + '/publish')
+    .send({ revision: 1 })
+    .expect(200);
+  await request(app)
+    .delete(path + '?revision=2')
+    .expect(409);
+  await request(app)
+    .post(path + '/unpublish')
+    .send({ revision: 2 })
+    .expect(200);
+  await request(app)
+    .delete(path + '?revision=1')
+    .expect(409);
+  await request(app)
+    .delete(path + '?revision=3')
+    .expect(204);
+  expect(await storage.listApiServices(scope)).toEqual([]);
+  await request(app)
+    .put('/services/' + randomUUID())
+    .send({ revision: 0, draft })
+    .expect(200);
+});
+
+it('keeps the published route callable while saving draft changes and permits emergency unpublish after agent access is revoked', async () => {
+  const id = randomUUID();
+  await request(app).put(`/services/${id}`).send({ revision: 0, draft }).expect(200);
+  await request(app).post(`/services/${id}/publish`).send({ revision: 1 }).expect(200);
+  await request(app)
+    .put(`/services/${id}`)
+    .send({
+      revision: 2,
+      draft: { ...draft, slug: 'next-route', method: 'GET' },
+    })
+    .expect(200);
+  const live = await request(app)
+    .post('/agents/translate')
+    .send({
+      messages: [{ role: 'user', content: 'hello' }],
+    })
+    .expect(200);
+  expect(live.body.model).toBe(draft.agentId);
+  await request(app).get('/agents/next-route').query({ input: 'hello' }).expect(404);
+  permitted = false;
+  await request(app).post(`/services/${id}/publish`).send({ revision: 3 }).expect(403);
+  await request(app).post(`/services/${id}/unpublish`).send({ revision: 3 }).expect(200);
+  await request(app)
+    .post('/agents/translate')
+    .send({
+      messages: [{ role: 'user', content: 'hello' }],
+    })
+    .expect(404);
+});
+
+it('persists input and output contracts independently for live and draft revisions', async () => {
+  const id = randomUUID();
+  const contract = { input: { nama: '' }, output: [{ jawapan: '' }] };
+  await request(app)
+    .put(`/services/${id}`)
+    .send({ revision: 0, draft: { ...draft, contract } })
+    .expect(200);
+  await request(app).post(`/services/${id}/publish`).send({ revision: 1 }).expect(200);
+  await request(app)
+    .put(`/services/${id}`)
+    .send({ revision: 2, draft: { ...draft, contract: { ...contract, output: [{ siapa: '' }] } } })
+    .expect(200);
+  const response = await request(app).get('/services').expect(200);
+  expect(response.body[0].published.contract).toEqual(contract);
+  expect(response.body[0].draft.contract.output).toEqual([{ siapa: '' }]);
 });

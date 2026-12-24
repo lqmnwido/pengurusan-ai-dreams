@@ -21,7 +21,7 @@ export const consoleModules: ConsoleModule[] = [
       { id: 'agents', title: 'com_ai_agents', panel: 'agents' },
       { id: 'tools', title: 'com_ai_tools', panel: 'mcp-builder' },
       { id: 'parameters', title: 'com_ai_parameters', panel: 'parameters' },
-      { id: 'schedules', title: 'com_ai_schedules', panel: 'schedules' },
+      { id: 'pipelines', title: 'com_pipeline_title' },
       { id: 'skills', title: 'com_ai_skills', panel: 'skills' },
       { id: 'services', title: 'com_ai_services' },
       { id: 'operations', title: 'com_ai_operations' },
@@ -82,7 +82,7 @@ export function getConsoleModule(pathname: string): string | undefined {
     return parts[2];
   }
   if (parts[1] === 'control') {
-    return panelModules.get(parts[2]);
+    return parts[2] === 'schedules' ? 'configuration' : panelModules.get(parts[2]);
   }
   if (parts[1] === 'prompts') {
     return 'prompts';

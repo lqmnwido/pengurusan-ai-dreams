@@ -2836,6 +2836,7 @@ export function createAgentMethods(
       'repositoryInstructions',
       'git_identity',
       'instructionsPrompt',
+      'pipelineId',
       'skills_scope',
       'skill_authoring_enabled',
     ]) {

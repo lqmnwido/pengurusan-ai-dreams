@@ -139,3 +139,5 @@ export * from './services';
 export * from './admin';
 
 export * from './management';
+
+export * from './pipeline';

@@ -100,6 +100,7 @@ export interface AppConfig {
   /** Maximum rows an explicitly limited GET /files request may return */
   fileListLimit?: TCustomConfig['fileListLimit'];
   knowledgeBase?: KnowledgeBaseConfig;
+  pipelines?: TCustomConfig['pipelines'];
   /** CloudFront CDN configuration */
   cloudfront?: CloudFrontConfig;
   /** Chat Projects limits resolved from the deployment configuration */

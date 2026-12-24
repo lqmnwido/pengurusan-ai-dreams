@@ -1140,6 +1140,7 @@ export type Agent = {
   additional_instructions?: string | null;
   /** Links these instructions to a native prompt group revision instead of inline text. */
   instructionsPrompt?: AgentInstructionsPrompt | RestrictedAgentInstructionsPrompt | null;
+  pipelineId?: string;
   tools?: string[];
   tool_kwargs?: Record<string, unknown>;
   metadata?: Record<string, unknown>;
@@ -1220,6 +1221,7 @@ export type AgentCreateParams = {
   instructions?: string | null;
   /** Links these instructions to a native prompt group revision; `null` keeps inline text. */
   instructionsPrompt?: AgentInstructionsPrompt | null;
+  pipelineId?: string;
   tools?: Array<FunctionTool | string>;
   provider: AgentProvider;
   model: string | null;
@@ -1259,6 +1261,7 @@ export type AgentUpdateParams = {
   instructions?: string | null;
   /** Links these instructions to a native prompt group revision; `null` removes the link. */
   instructionsPrompt?: AgentInstructionsPrompt | null;
+  pipelineId?: string;
   tools?: Array<FunctionTool | string>;
   tool_resources?: ToolResources;
   provider?: AgentProvider;

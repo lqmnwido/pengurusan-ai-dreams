@@ -7,6 +7,7 @@ test('creates, updates and reopens a dataset with indexed replacement documents'
   await page.getByRole('button', { name: 'Add dataset', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('E2E policies');
   await page.getByLabel('Description', { exact: true }).fill('Initial policies');
+  await page.getByText('Upload or replace a document', { exact: true }).click();
   await page.getByLabel('Upload and index document', { exact: true }).setInputFiles({
     name: 'policy.txt',
     mimeType: 'text/plain',
@@ -16,11 +17,16 @@ test('creates, updates and reopens a dataset with indexed replacement documents'
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Dataset saved.', { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'E2E policies', exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: /E2E policies/ })).toBeVisible();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByLabel('Description', { exact: true }).fill('Revised policies');
-  const replacement = page.getByLabel('Replace document when uploading', { exact: true });
-  await replacement.selectOption({ label: 'policy.txt' });
+  const replacement = page.getByRole('combobox', {
+    name: 'Replace document when uploading',
+    exact: true,
+  });
+  await page.getByText('Upload or replace a document', { exact: true }).click();
+  await replacement.click();
+  await page.getByRole('option', { name: 'policy.txt', exact: true }).click();
   await page.getByLabel('Upload and index document', { exact: true }).setInputFiles({
     name: 'revised.txt',
     mimeType: 'text/plain',
@@ -39,7 +45,7 @@ test('creates, updates and reopens a dataset with indexed replacement documents'
     })
     .getByRole('button', { name: 'Confirm', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: 'E2E policies', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('rowheader', { name: /E2E policies/ })).toHaveCount(0);
 });
 
 test('generates a response, saves its snapshot, and reopens it after a reload', async ({

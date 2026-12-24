@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { dataService } from 'librechat-data-provider';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -7,7 +8,7 @@ import Users from '../Users';
 jest.mock('~/hooks', () => ({
   useLocalize: () => (key: string, variables?: Record<string, string | number>) =>
     variables ? `${key} ${Object.values(variables)[0]}` : key,
-  useAuthContext: () => ({ user: { id: 'admin-id', role: 'ADMIN' } }),
+  useAuthContext: () => ({ user: { id: 'admin-id', role: 'ADMIN', isSuperAdmin: true } }),
 }));
 jest.mock('librechat-data-provider', () => ({
   ...jest.requireActual('librechat-data-provider'),
@@ -44,7 +45,9 @@ function setup() {
         })
       }
     >
-      <Users />
+      <MemoryRouter>
+        <Users />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

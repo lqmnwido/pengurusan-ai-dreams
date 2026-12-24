@@ -59,6 +59,18 @@ describe('sanitizeUserForResponse', () => {
     expect(sanitized).not.toHaveProperty('email');
   });
 
+  it('preserves the authenticated super-admin flag when a hydrated document omits it from toObject', () => {
+    const user = {
+      isSuperAdmin: true,
+      toObject: () => ({ ...publicFields, role: 'ADMIN', password: 'private-hash' }),
+    };
+    expect(sanitizeUserForResponse(user)).toEqual({
+      ...publicFields,
+      role: 'ADMIN',
+      isSuperAdmin: true,
+    });
+  });
+
   it('returns an empty object for a missing user', () => {
     expect(sanitizeUserForResponse(null)).toEqual({});
     expect(sanitizeUserForResponse(undefined)).toEqual({});

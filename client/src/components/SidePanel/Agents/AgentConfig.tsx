@@ -11,6 +11,7 @@ import { useAgentPanelContext } from '~/Providers';
 import { useProviderIcon } from '~/hooks/Endpoint';
 import ToolsSection from './Tools/ToolsSection';
 import { validateEmail, cn } from '~/utils';
+import PipelineSelection from './Pipeline';
 import Instructions from './Instructions';
 import FileContext from './FileContext';
 import AgentAvatar from './AgentAvatar';
@@ -39,6 +40,7 @@ export default function AgentConfig({
     formState: { errors },
   } = methods;
   const provider = useWatch({ control, name: 'provider' });
+  const pipelineMode = useWatch({ control, name: 'pipelineMode' });
   const model = useWatch({ control, name: 'model' });
   const agent = useWatch({ control, name: 'agent' });
   const agent_id = useWatch({ control, name: 'id' });
@@ -135,18 +137,22 @@ export default function AgentConfig({
         </div>
       </div>
 
+      <PipelineSelection ready={!agent_id || instructionsPromptStatus === 'ready'} />
+
       {/* MODEL + CATEGORY — balanced 2-column grid */}
       <div className="mb-3 grid grid-cols-2 gap-2">
-        <div className="flex min-w-0 flex-col">
-          <Label
-            variant="secondary"
-            className="text-2xs mb-1 block font-medium tracking-wide uppercase"
-            htmlFor="provider"
-          >
-            {localize('com_ui_model')} <span className="text-text-destructive">*</span>
-          </Label>
-          {model ? <TooltipAnchor description={model} render={modelButton} /> : modelButton}
-        </div>
+        {!pipelineMode && (
+          <div className="flex min-w-0 flex-col">
+            <Label
+              variant="secondary"
+              className="text-2xs mb-1 block font-medium tracking-wide uppercase"
+              htmlFor="provider"
+            >
+              {localize('com_ui_model')} <span className="text-text-destructive">*</span>
+            </Label>
+            {model ? <TooltipAnchor description={model} render={modelButton} /> : modelButton}
+          </div>
+        )}
         <div className="flex flex-col">
           <Label
             variant="secondary"
@@ -166,7 +172,7 @@ export default function AgentConfig({
       />
 
       {/* TOOLS — unified built-ins / tools / actions / mcp / skills */}
-      <ToolsSection agentId={agent_id} />
+      {!pipelineMode && <ToolsSection agentId={agent_id} />}
 
       {/* FILE CONTEXT — standalone section, separate from the tool library */}
       {contextEnabled && (

@@ -1,24 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { v4 } from 'uuid';
-import copy from 'copy-to-clipboard';
 import { isAxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Button, Spinner } from '@librechat/client';
 import { dataService, MutationKeys } from 'librechat-data-provider';
-import {
-  ArrowLeft,
-  FlaskConical,
-  Play,
-  Square,
-  ShieldCheck,
-  Copy,
-  Check,
-  Clock3,
-  FileText,
-} from 'lucide-react';
+import { ArrowLeft, Play, Square, ShieldCheck, Clock3, FileText } from 'lucide-react';
+import { useTestInput } from './workspace/testing';
+import Heading from './workspace/Heading';
 import { SaveResult } from './Results';
 import { useLocalize } from '~/hooks';
+import Copy from './workspace/Copy';
 
 function Generating() {
   const localize = useLocalize();
@@ -43,43 +35,24 @@ function Generating() {
   );
 }
 
-function CopyOutput({ output }: { output: string }) {
-  const localize = useLocalize();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-  const Icon = copied ? Check : Copy;
-  return (
-    <Button type="button" size="sm" variant="ghost" onClick={() => setCopied(copy(output))}>
-      <Icon aria-hidden className="me-2 size-4" />
-      {localize(copied ? 'com_ui_copied' : 'com_ui_copy')}
-    </Button>
-  );
-}
-
 export default function Playground({ endpoint, model }: { endpoint: string; model: string }) {
   const localize = useLocalize();
   return (
-    <section className="bg-surface-secondary text-text-primary h-full overflow-auto">
-      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-7">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-text-secondary flex items-center gap-2 text-sm">
-              <FlaskConical aria-hidden className="size-4" />
-              {localize('com_ai_playground')} · {endpoint}
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight break-all">{model}</h2>
-          </div>
-          <Button asChild variant="outline">
+    <section className="text-text-primary space-y-5">
+      <div className="space-y-5">
+        <Heading title={model} description={endpoint}>
+          <Button asChild variant="outline" size="sm">
             <Link to="/ai/testing/playground">
-              <ArrowLeft aria-hidden className="me-2 size-4" />
-              {localize('com_test_change')}
+              <span className="flex items-center gap-2">
+                <ArrowLeft size={16} aria-hidden="true" />
+                {localize('com_test_change')}
+              </span>
             </Link>
           </Button>
-        </header>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/ai/testing/results">{localize('com_test_history')}</Link>
+          </Button>
+        </Heading>
         <TestPanel endpoint={endpoint} model={model} />
       </div>
     </section>
@@ -92,7 +65,8 @@ export function TestPanel(target: Target) {
   const localize = useLocalize();
   const isAgent = 'agentId' in target;
   const unavailable = isAgent ? 'com_agent_test_unavailable' : 'com_test_unavailable';
-  const [prompt, setPrompt] = useState('');
+  const [{ prompt, source }, setInput] = useTestInput(target);
+  const setPrompt = (prompt: string) => setInput((current) => ({ ...current, prompt }));
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const test = useMutation(
@@ -122,10 +96,18 @@ export function TestPanel(target: Target) {
   const clear = () => {
     active.current?.abort();
     test.reset();
-    setPrompt('');
+    setInput({ prompt: '', source: '' });
   };
   return (
     <>
+      {source && (
+        <p
+          role="status"
+          className="border-border-light bg-surface-secondary rounded-lg border p-3 text-sm"
+        >
+          {localize('com_workspace_input_from', { name: source })}
+        </p>
+      )}
       <p className="text-text-secondary flex items-start gap-2 text-sm">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
         {localize('com_test_privacy')}
@@ -179,7 +161,7 @@ export function TestPanel(target: Target) {
             <h3 className="font-semibold">
               {localize(isAgent ? 'com_agent_test_output' : 'com_test_output')}
             </h3>
-            {test.data && <CopyOutput output={test.data.output} />}
+            {test.data && <Copy text={test.data.output} />}
           </header>
           <div className="flex min-h-40 min-w-0 flex-1 flex-col justify-center p-5 text-center text-sm leading-relaxed">
             {test.isLoading && <Generating />}

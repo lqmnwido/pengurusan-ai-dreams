@@ -1,5 +1,7 @@
 const express = require('express');
-const { generateCheckAccess } = require('@librechat/api');
+const { generateCheckAccess, createAgentPipelineGuard } = require('@librechat/api');
+const mongoose = require('mongoose');
+const { createPipelineStorage } = require('@librechat/data-schemas');
 const { PermissionTypes, Permissions, PermissionBits } = require('librechat-data-provider');
 const { configMiddleware, canAccessAgentResource } = require('~/server/middleware');
 const v1 = require('~/server/controllers/agents/v1');
@@ -10,6 +12,7 @@ const channels = require('./channels');
 
 const router = express.Router();
 const avatar = express.Router();
+const pipelineGuard = createAgentPipelineGuard(createPipelineStorage(mongoose));
 
 const checkAgentAccess = generateCheckAccess({
   permissionType: PermissionTypes.AGENTS,
@@ -46,7 +49,7 @@ router.get('/categories', v1.getAgentCategories);
  * @param {AgentCreateParams} req.body - The agent creation parameters.
  * @returns {Agent} 201 - Success response - application/json
  */
-router.post('/', checkAgentCreate, configMiddleware, v1.createAgent);
+router.post('/', checkAgentCreate, configMiddleware, pipelineGuard, v1.createAgent);
 
 /**
  * Retrieves basic agent information (VIEW permission required).
@@ -114,6 +117,7 @@ router.patch(
     resourceIdParam: 'id',
   }),
   configMiddleware,
+  pipelineGuard,
   v1.updateAgent,
 );
 

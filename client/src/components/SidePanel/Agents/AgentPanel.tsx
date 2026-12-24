@@ -4,6 +4,7 @@ import isEqual from 'lodash/isEqual';
 import { Button, useToastContext } from '@librechat/client';
 import { useWatch, useForm, FormProvider } from 'react-hook-form';
 import {
+  pipelineParameters,
   MemoryScope,
   SystemRoles,
   ResourceType,
@@ -142,7 +143,7 @@ export function composeAgentUpdatePayload(
   data: AgentForm,
   agent_id: string | null | undefined,
   parameterConfig: AgentParameterConfig | undefined,
-  flags: { instructionsPromptChanged: boolean },
+  flags: { instructionsPromptChanged: boolean; pipelineChanged?: boolean },
 ) {
   const {
     name,
@@ -199,9 +200,12 @@ export function composeAgentUpdatePayload(
 
   const shouldResetAvatar =
     avatarActionState === 'reset' && Boolean(agent_id) && !isEphemeralAgent(agent_id);
-  const model = _model ?? '';
+  const entry = data.pipelineId ? data.pipelineEntry : null;
+  const model = entry?.model ?? _model ?? '';
   const provider =
-    (typeof _provider === 'string' ? _provider : (_provider as StringOption).value) ?? '';
+    entry?.provider ??
+    (typeof _provider === 'string' ? _provider : (_provider as StringOption).value) ??
+    '';
   /** Pruning reads the complete schema, not the rendered subset, so a role-gated
    *  parameter is preserved rather than deleted when someone without the
    *  permission saves an unrelated edit. `webSearchAllowed` narrows only
@@ -235,10 +239,14 @@ export function composeAgentUpdatePayload(
       artifacts,
       description,
       instructions,
+      ...(data.pipelineId !== undefined &&
+      (agent_id ? flags.pipelineChanged : data.pipelineId !== '')
+        ? { pipelineId: data.pipelineId }
+        : {}),
       ...(sendInstructionsPrompt ? { instructionsPrompt: resolvedInstructionsPrompt } : {}),
       model,
       provider,
-      model_parameters,
+      model_parameters: data.pipelineId ? pipelineParameters(model) : model_parameters,
       agent_ids,
       edges,
       subagents,
@@ -900,7 +908,20 @@ export default function AgentPanel() {
 
   const onSubmit = useCallback(
     async (data: AgentForm) => {
-      const tools = Array.from(new Set([...(data.tools ?? []), ...resolveCapabilityTools(data)]));
+      if (data.pipelineMode && !data.pipelineId) {
+        return showToast({ message: localize('com_pipeline_choose'), status: 'error' });
+      }
+      if (
+        data.pipelineId &&
+        data.pipelineId !== data.agent?.pipelineId &&
+        !data.pipelineEntry &&
+        (!agent_id || instructionsPromptStatus === 'ready')
+      ) {
+        return showToast({ message: localize('com_pipeline_requires_model'), status: 'error' });
+      }
+      const tools = data.pipelineId
+        ? []
+        : Array.from(new Set([...(data.tools ?? []), ...resolveCapabilityTools(data)]));
 
       /** A persisted agent whose expanded query hasn't resolved (or failed) carries no
        *  trustworthy link to diff against: the form may still hold the previously
@@ -922,7 +943,12 @@ export default function AgentPanel() {
         data,
         agent_id,
         { endpointsConfig, startupConfig },
-        { instructionsPromptChanged },
+        {
+          instructionsPromptChanged,
+          pipelineChanged:
+            (!agent_id || instructionsPromptStatus === 'ready') &&
+            (data.pipelineId ?? '') !== (data.agent?.pipelineId ?? ''),
+        },
       );
 
       if (agent_id) {

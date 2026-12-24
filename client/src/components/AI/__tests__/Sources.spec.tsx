@@ -166,3 +166,14 @@ it('keeps complete file names when searching by a partial name', async () => {
   expect(await screen.findByText('report.pdf')).toBeInTheDocument();
   expect(screen.queryByText('ort.pdf')).not.toBeInTheDocument();
 });
+
+it('opens API source imports directly in the indexed document view', async () => {
+  jest
+    .mocked(dataService.getKnowledgeSources)
+    .mockResolvedValue([{ id: 'records-api', name: 'Records API', kind: 'api' }]);
+  setup();
+  expect(await screen.findByRole('link', { name: 'com_ui_knowledge_import' })).toHaveAttribute(
+    'href',
+    '/ai/datasets/documents?view=files&importSource=records-api',
+  );
+});

@@ -92,6 +92,7 @@ describe('Admin Grants Routes — Integration', () => {
     _id: adminUserId,
     id: adminUserId.toString(),
     role: SystemRoles.ADMIN,
+    isSuperAdmin: true,
   };
 
   it('GET / returns seeded admin grants', async () => {

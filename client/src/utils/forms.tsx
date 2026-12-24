@@ -55,6 +55,7 @@ export const getDefaultAgentFormValues = (
   conversation_starter_draft: '',
   instructionsSource: 'inline' as const,
   instructionsPrompt: null,
+  pipelineId: '',
 });
 
 export const processAgentOption = ({

@@ -1,5 +1,8 @@
 export enum QueryKeys {
+  pipelines = 'pipelines',
+  pipeline = 'pipeline',
   datasets = 'datasets',
+  datasetOrganization = 'datasetOrganization',
   savedTests = 'savedTests',
   savedTest = 'savedTest',
   adminAiUsers = 'adminAiUsers',
@@ -161,7 +164,11 @@ export const DynamicQueryKeys = {
 } as const;
 
 export enum MutationKeys {
+  pipelineSave = 'pipelineSave',
+  pipelineDelete = 'pipelineDelete',
   datasetSave = 'datasetSave',
+  datasetFolderCreate = 'datasetFolderCreate',
+  datasetFolderDelete = 'datasetFolderDelete',
   datasetDelete = 'datasetDelete',
   savedTestSave = 'savedTestSave',
   savedTestDelete = 'savedTestDelete',
@@ -171,6 +178,7 @@ export enum MutationKeys {
   adminAiGroupMember = 'adminAiGroupMember',
   playground = 'playground',
   agentPlayground = 'agentPlayground',
+  apiServiceDelete = 'apiServiceDelete',
   apiServiceSave = 'apiServiceSave',
   apiServicePublish = 'apiServicePublish',
   modelMetadata = 'modelMetadata',

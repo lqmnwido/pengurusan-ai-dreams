@@ -1,10 +1,24 @@
 import { z } from 'zod';
 
+const serviceFieldsSchema = z
+  .record(
+    z.string().min(1).max(100),
+    z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
+  )
+  .refine((fields) => Object.keys(fields).length > 0);
+export const apiServiceContractSchema = z
+  .object({
+    input: serviceFieldsSchema,
+    output: z.array(serviceFieldsSchema).length(1),
+  })
+  .strict();
+
 export const apiServiceDraftSchema = z
   .object({
     name: z.string().trim().min(1).max(100),
     agentId: z.string().min(1).max(128),
     method: z.enum(['GET', 'POST']),
+    contract: apiServiceContractSchema.optional(),
     slug: z
       .string()
       .trim()

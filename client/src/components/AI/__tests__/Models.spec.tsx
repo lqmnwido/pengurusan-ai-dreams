@@ -83,6 +83,14 @@ it('groups models from different connections by category and leaves unknown IDs 
       'private-local-model',
     );
     expect(screen.getAllByRole('link', { name: 'com_ai_test_model' })).toHaveLength(2);
+    expect(
+      within(screen.getByRole('region', { name: 'com_ai_category_unknown' })).getByRole('link', {
+        name: 'com_workspace_try_model',
+      }),
+    ).toHaveAttribute('href', expect.stringContaining('private-local-model'));
+    expect(
+      within(screen.getByRole('region', { name: 'com_ai_category_stt' })).queryByRole('link'),
+    ).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: /com_ai_category_stt/ }));
     expect(screen.getByText('openai/whisper-large-v3')).toBeInTheDocument();
     expect(screen.queryByText('Qwen/Qwen3-32B')).not.toBeInTheDocument();
