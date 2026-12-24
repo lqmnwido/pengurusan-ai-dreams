@@ -1,4 +1,5 @@
 const { router: agentServices } = require('./agent-services');
+const agentServiceEndpoints = require('./agents/services');
 const accessPermissions = require('./accessPermissions');
 const assistants = require('./assistants');
 const categories = require('./categories');
@@ -50,6 +51,7 @@ const insights = require('./insights');
 
 module.exports = {
   agentServices,
+  agentServiceEndpoints,
   pullRequests,
   insights,
   rum,

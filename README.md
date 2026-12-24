@@ -417,4 +417,21 @@ Open **API Services**, edit a draft and enable **Structured JSON contract**. The
 
 Enter an input example such as `{"nama":"","apa":"","siapa":""}` and an output list example such as `[{"nama":"","jawapan":""}]`. Field names are editable; examples use text, number, boolean or null values to define required field types. Supply exactly one output example object; real responses may contain multiple matching rows.
 
-Save the draft and publish it. The service card displays copyable request and response examples for the published revision. POST clients send the input object directly; GET clients send the named fields as query parameters. Successful structured calls return the JSON list directly. Invalid input returns HTTP 400 with `API_SERVICE_INPUT_INVALID`; invalid model output returns HTTP 502 with `API_SERVICE_OUTPUT_INVALID`. Update agent instructions if the model needs guidance to produce the requested output. Editing an agent affects its next invocation; service contract changes require publication. Existing services retain their chat-compatible format when the contract is disabled.
+Save the draft and publish it. The service card displays copyable request and response examples for the published revision. POST clients send the input object directly; GET clients send the named fields as query parameters. Invocation-only structured calls return the JSON list directly; Full CRUD calls save it and return a record with the list under `output`. Invalid input returns HTTP 400 with `API_SERVICE_INPUT_INVALID`; invalid model output returns HTTP 502 with `API_SERVICE_OUTPUT_INVALID`. Update agent instructions if the model needs guidance to produce the requested output. Editing an agent affects its next invocation; service contract changes require publication. Existing services retain their chat-compatible format when the contract is disabled.
+
+
+### Generated CRUD services
+
+New API services enable **Full CRUD** by default. Configure the agent and JSON contract once, then save and publish. The form displays a short path such as `/agents/test/`; copied URLs and curl examples use the deployment base and `/api/v1/agents/test/`. The previous `/api/agents/v1/agents/test/` route remains an alias.
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| POST | `/api/v1/agents/test/` | Generate and save a result; HTTP 201 returns the record. |
+| GET | `/api/v1/agents/test/?offset=0&limit=20` | List the calling account's saved results. |
+| GET | `/api/v1/agents/test/{id}` | Read one result. |
+| PUT | `/api/v1/agents/test/{id}` | Replace saved input/output using `{revision, input, output}`. |
+| DELETE | `/api/v1/agents/test/{id}?revision=1` | Delete the specified revision. |
+
+A record contains `id`, `revision`, `input`, `output`, `createdAt` and `updatedAt`; the configured AI output list is under `output`. Updates and deletes reject stale revisions with HTTP 409. Reads and writes require an Agent API key and current access to the published agent. Records are isolated by account, tenant and service. Unpublishing disables all service endpoints; deleting a service deletes its records. Existing invocation-only services retain their original behavior until Full CRUD is explicitly enabled and published.
+
+Use `apiServices: { pageSize: 20 }` in `librechat.yaml` to configure the default results page size (1–100). A caller can request a `limit` from 1–100. The service's JSON contract is required in CRUD mode; model output that fails validation is not saved.

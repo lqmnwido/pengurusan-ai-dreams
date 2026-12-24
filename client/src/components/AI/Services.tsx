@@ -2,10 +2,9 @@ import { useMemo, useRef } from 'react';
 import { isAxiosError } from 'axios';
 import { atom, useAtom } from 'jotai';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button, Input, Label, Spinner, Dropdown } from '@librechat/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, Input, Label, Spinner, Dropdown, Switch } from '@librechat/client';
 import {
-  apiBaseUrl,
   QueryKeys,
   MutationKeys,
   Permissions,
@@ -13,73 +12,27 @@ import {
   PermissionBits,
   apiServiceDraftSchema,
   dataService,
-  getApiServicePath,
+  getApiServiceDisplayPath,
 } from 'librechat-data-provider';
 import type { ApiService, ApiServiceDraft, ApiServiceWrite } from 'librechat-data-provider';
 import type { TranslationKeys } from '~/hooks';
+import ContractEditor, { defaultContract } from './services/Contract';
 import { useGetRole, useListAgentsQuery } from '~/data-provider';
 import { useAuthContext, useLocalize } from '~/hooks';
-import ContractEditor from './services/Contract';
+import RequestExample from './services/Example';
+import { endpoint } from './services/paths';
 import Heading from './workspace/Heading';
 import Confirm from './library/Confirm';
 import Copy from './workspace/Copy';
 
-function endpoint(slug: string) {
-  return new URL(apiBaseUrl() + getApiServicePath(slug), window.location.origin).href;
-}
-const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
-function RequestExample({ target }: { target: ApiServiceDraft }) {
-  const localize = useLocalize();
-  const url = endpoint(target.slug);
-  const auth = '-H "Authorization: Bearer $AGENT_API_KEY"';
-  const input = target.contract?.input;
-  let command: string;
-  if (input && target.method === 'GET') {
-    const query = Object.entries(input)
-      .map(([key, value]) => `--data-urlencode ${quote(key + '=' + String(value))}`)
-      .join(' ');
-    command = `curl --get ${quote(url)} ${auth} ${query}`;
-  } else if (input) {
-    command = `curl ${quote(url)} ${auth} -H 'Content-Type: application/json' --data ${quote(JSON.stringify(input))}`;
-  } else if (target.method === 'GET') {
-    command = `curl --get '${url}' ${auth} --data-urlencode 'input=Hello'`;
-  } else {
-    command = `curl '${url}' ${auth} -H 'Content-Type: application/json' --data '{"messages":[{"role":"user","content":"Hello"}]}'`;
-  }
-  return (
-    <details className="border-border-light rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{localize('com_ai_service_example')}</summary>
-      <p className="text-text-secondary my-3">{localize('com_ai_service_auth')}</p>
-      <pre className="bg-surface-secondary overflow-x-auto rounded-md p-3 text-xs break-all whitespace-pre-wrap">
-        <code>{command}</code>
-      </pre>
-      <div className="mt-2 flex items-center justify-between">
-        <Button asChild size="sm" variant="ghost">
-          <Link to="/ai/access/credentials">{localize('com_ai_credentials')}</Link>
-        </Button>
-        <Copy text={command} />
-      </div>
-      {target.contract && (
-        <div className="mt-4 grid gap-3 lg:grid-cols-2">
-          {(['input', 'output'] as const).map((field) => (
-            <div key={field} className="min-w-0 space-y-2">
-              <p className="font-medium">
-                {localize(
-                  field === 'input' ? 'com_ai_service_input_json' : 'com_ai_service_output_json',
-                )}
-              </p>
-              <pre className="bg-surface-secondary overflow-x-auto rounded-md p-3 text-xs">
-                <code>{JSON.stringify(target.contract?.[field], null, 2)}</code>
-              </pre>
-              <Copy text={JSON.stringify(target.contract?.[field], null, 2)} />
-            </div>
-          ))}
-        </div>
-      )}
-    </details>
-  );
-}
-const emptyDraft: ApiServiceDraft = { name: '', agentId: '', method: 'POST', slug: '' };
+const emptyDraft: ApiServiceDraft = {
+  name: '',
+  agentId: '',
+  method: 'POST',
+  slug: '',
+  crud: true,
+  contract: defaultContract,
+};
 const requestHelp = {
   json: { GET: 'com_ai_service_json_get_help', POST: 'com_ai_service_json_post_help' },
   chat: { GET: 'com_ai_service_get_help', POST: 'com_ai_service_post_help' },
@@ -92,6 +45,7 @@ function hasChanges(service: ApiService): boolean {
     (draft.name !== published.name ||
       draft.agentId !== published.agentId ||
       draft.method !== published.method ||
+      !!draft.crud !== !!published.crud ||
       draft.slug !== published.slug ||
       JSON.stringify(draft.contract ?? null) !== JSON.stringify(published.contract ?? null))
   );
@@ -332,7 +286,13 @@ export default function Services() {
           onSubmit={(event) => {
             event.preventDefault();
             const parsed = apiServiceDraftSchema.safeParse(draft);
-            if (!parsed.success || missingAgent || busy || contractInvalid) {
+            if (
+              !parsed.success ||
+              missingAgent ||
+              busy ||
+              contractInvalid ||
+              (draft.crud && !draft.contract)
+            ) {
               setInvalid(true);
               return;
             }
@@ -351,7 +311,10 @@ export default function Services() {
             <div className="bg-surface-secondary space-y-1 rounded-lg p-3 text-sm" role="status">
               <p>{localize('com_ai_service_edit_live')}</p>
               <code className="block break-all">
-                {selected.published.method} {endpoint(selected.published.slug)}
+                {selected.published.crud
+                  ? localize('com_ai_service_crud')
+                  : selected.published.method}{' '}
+                {getApiServiceDisplayPath(selected.published.slug)}
               </code>
             </div>
           )}
@@ -396,19 +359,21 @@ export default function Services() {
                 </p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label id="service-method-label">{localize('com_ai_service_method')}</Label>
-              <Dropdown
-                variant="field"
-                aria-labelledby="service-method-label"
-                ariaLabel={localize('com_ai_service_method')}
-                value={draft.method}
-                options={['GET', 'POST']}
-                onChange={(method) =>
-                  setDraft({ ...draft, method: method === 'GET' ? 'GET' : 'POST' })
-                }
-              />
-            </div>
+            {!draft.crud && (
+              <div className="space-y-2">
+                <Label id="service-method-label">{localize('com_ai_service_method')}</Label>
+                <Dropdown
+                  variant="field"
+                  aria-labelledby="service-method-label"
+                  ariaLabel={localize('com_ai_service_method')}
+                  value={draft.method}
+                  options={['GET', 'POST']}
+                  onChange={(method) =>
+                    setDraft({ ...draft, method: method === 'GET' ? 'GET' : 'POST' })
+                  }
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="service-slug">{localize('com_ai_service_slug')}</Label>
               <Input
@@ -423,10 +388,39 @@ export default function Services() {
               <p className="text-text-secondary text-xs">{localize('com_ai_service_slug_help')}</p>
             </div>
           </fieldset>
+          <div className="border-border-light flex items-start justify-between gap-4 rounded-lg border p-4">
+            <div className="space-y-1">
+              <Label htmlFor="service-crud">{localize('com_ai_service_crud')}</Label>
+              <p className="text-text-secondary text-sm">
+                {localize('com_ai_service_crud_description')}
+              </p>
+            </div>
+            <Switch
+              id="service-crud"
+              aria-label={localize('com_ai_service_crud')}
+              checked={!!draft.crud}
+              disabled={busy}
+              onCheckedChange={(crud) => {
+                setState((current) => ({
+                  ...current,
+                  contractInvalid: false,
+                  draft: {
+                    ...current.draft,
+                    crud,
+                    method: crud ? 'POST' : current.draft.method,
+                    contract: crud
+                      ? (current.draft.contract ?? defaultContract)
+                      : current.draft.contract,
+                  },
+                }));
+              }}
+            />
+          </div>
           <fieldset disabled={busy}>
             <ContractEditor
-              key={selected?.id ?? 'new'}
+              key={`${selected?.id ?? 'new'}-${draft.crud ? 'crud' : 'invoke'}`}
               value={draft.contract}
+              required={!!draft.crud}
               change={(contract) => {
                 setDraft({ ...draft, contract });
               }}
@@ -434,10 +428,15 @@ export default function Services() {
             />
           </fieldset>
           <code className="bg-surface-secondary block overflow-x-auto rounded-md p-3 text-sm">
-            {draft.method} {endpoint(draft.slug)}
+            {draft.crud ? localize('com_ai_service_crud') : draft.method}{' '}
+            {getApiServiceDisplayPath(draft.slug)}
           </code>
           <p className="text-text-secondary text-sm">
-            {localize(requestHelp[draft.contract ? 'json' : 'chat'][draft.method])}
+            {localize(
+              draft.crud
+                ? 'com_ai_service_crud_help'
+                : requestHelp[draft.contract ? 'json' : 'chat'][draft.method],
+            )}
           </p>
           {invalid && (
             <p role="alert" className="text-text-destructive text-sm">
@@ -466,7 +465,13 @@ export default function Services() {
             )}
             <Button
               type="submit"
-              disabled={busy || contractInvalid || missingAgent || !agents.data?.data.length}
+              disabled={
+                busy ||
+                contractInvalid ||
+                (draft.crud && !draft.contract) ||
+                missingAgent ||
+                !agents.data?.data.length
+              }
             >
               {localize(save.isLoading ? 'com_ui_saving' : 'com_ai_service_save_draft')}
             </Button>
@@ -546,9 +551,11 @@ export default function Services() {
                     </span>
                   </div>
                   <div className="bg-surface-secondary flex items-center gap-2 rounded-lg p-2">
-                    <span className="text-xs font-semibold">{target.method}</span>
+                    <span className="text-xs font-semibold">
+                      {target.crud ? localize('com_ai_service_crud') : target.method}
+                    </span>
                     <code className="min-w-0 flex-1 text-xs break-all">
-                      {endpoint(target.slug)}
+                      {getApiServiceDisplayPath(target.slug)}
                     </code>
                     <Copy text={endpoint(target.slug)} />
                   </div>
@@ -559,7 +566,8 @@ export default function Services() {
                         {draft.name} · {names.get(draft.agentId) ?? draft.agentId}
                       </p>
                       <code className="block text-xs break-all">
-                        {draft.method} {endpoint(draft.slug)}
+                        {draft.crud ? localize('com_ai_service_crud') : draft.method}{' '}
+                        {getApiServiceDisplayPath(draft.slug)}
                       </code>
                     </div>
                   )}

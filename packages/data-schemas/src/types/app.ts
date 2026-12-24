@@ -101,6 +101,7 @@ export interface AppConfig {
   fileListLimit?: TCustomConfig['fileListLimit'];
   knowledgeBase?: KnowledgeBaseConfig;
   pipelines?: TCustomConfig['pipelines'];
+  apiServices?: TCustomConfig['apiServices'];
   /** CloudFront CDN configuration */
   cloudfront?: CloudFrontConfig;
   /** Chat Projects limits resolved from the deployment configuration */

@@ -496,6 +496,7 @@ const startServer = async () => {
   app.use('/api/roles', routes.roles);
   app.use('/api/agents/chat', rejectChatStartsUntilReady);
   app.use('/api/agent-services', routes.agentServices);
+  app.use('/api/v1/agents', routes.agentServiceEndpoints);
   app.use('/api/agents', routes.agents);
   app.use('/api/channels', routes.channels);
   app.use('/api/banner', routes.banner);

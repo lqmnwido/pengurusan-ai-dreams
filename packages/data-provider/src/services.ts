@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const serviceFieldsSchema = z
+export const apiServiceFieldsSchema = z
   .record(
     z.string().min(1).max(100),
     z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
@@ -8,8 +8,8 @@ const serviceFieldsSchema = z
   .refine((fields) => Object.keys(fields).length > 0);
 export const apiServiceContractSchema = z
   .object({
-    input: serviceFieldsSchema,
-    output: z.array(serviceFieldsSchema).length(1),
+    input: apiServiceFieldsSchema,
+    output: z.array(apiServiceFieldsSchema).length(1),
   })
   .strict();
 
@@ -19,6 +19,7 @@ export const apiServiceDraftSchema = z
     agentId: z.string().min(1).max(128),
     method: z.enum(['GET', 'POST']),
     contract: apiServiceContractSchema.optional(),
+    crud: z.boolean().optional(),
     slug: z
       .string()
       .trim()
@@ -43,6 +44,29 @@ export const apiServiceRevisionSchema = z
 export type ApiServiceDraft = z.infer<typeof apiServiceDraftSchema>;
 export type ApiService = z.infer<typeof apiServiceSchema>;
 export type ApiServiceWrite = z.infer<typeof apiServiceWriteSchema>;
+export const apiServicesConfigSchema = z.object({
+  pageSize: z.number().int().min(1).max(100).default(20),
+});
+export const apiServiceResultSchema = z.object({
+  id: z.string().uuid(),
+  revision: z.number().int().positive(),
+  input: apiServiceFieldsSchema,
+  output: z.array(apiServiceFieldsSchema),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+});
+export const apiServiceResultUpdateSchema = z
+  .object({
+    revision: z.number().int().positive(),
+    input: apiServiceFieldsSchema,
+    output: z.array(apiServiceFieldsSchema),
+  })
+  .strict();
+export type ApiServiceResult = z.infer<typeof apiServiceResultSchema>;
+export type ApiServiceResultScope = { ownerId: string; tenantId?: string; serviceId: string };
+export function getApiServiceDisplayPath(slug: string): string {
+  return `/agents/${encodeURIComponent(slug)}/`;
+}
 export function getApiServicePath(slug: string): string {
-  return `/api/agents/v1/agents/${encodeURIComponent(slug)}/`;
+  return `/api/v1${getApiServiceDisplayPath(slug)}`;
 }

@@ -10,8 +10,8 @@ const {
 } = require('./middleware');
 const router = express.Router();
 router
-  .route('/:slug')
-  .get(
+  .route(['/:slug', '/:slug/:recordId'])
+  .all(
     handlers.match,
     preAuthTenantMiddleware,
     requireRemoteAgentAuth,
@@ -21,18 +21,8 @@ router
     checkRemoteAgentsFeature,
     handlers.prepare,
     checkAgentPermission,
-    OpenAIChatCompletionController,
+    handlers.results,
   )
-  .post(
-    handlers.match,
-    preAuthTenantMiddleware,
-    requireRemoteAgentAuth,
-    requireTermsAcceptance,
-    configMiddleware,
-    handlers.enabled,
-    checkRemoteAgentsFeature,
-    handlers.prepare,
-    checkAgentPermission,
-    OpenAIChatCompletionController,
-  );
+  .get(OpenAIChatCompletionController)
+  .post(OpenAIChatCompletionController);
 module.exports = router;

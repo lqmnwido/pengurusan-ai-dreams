@@ -13,6 +13,7 @@ import type {
 import type { Model } from 'mongoose';
 import type { ManagementScope } from './scope';
 import { tenantSafeBulkWrite } from '~/utils/tenantBulkWrite';
+import { createApiServiceMethods } from './service';
 import { createPipelineStorage } from './pipeline';
 
 export type { ManagementScope } from './scope';
@@ -185,6 +186,10 @@ export function createAiManagementStorage(
         TestModel.deleteMany(owner(scope)),
         FolderModel.deleteMany(owner(scope)),
         createPipelineStorage(mongoose).eraseForUser(scope),
+        createApiServiceMethods(mongoose).eraseApiServicesForUser({
+          ownerId: scope.ownerId,
+          tenantId: scope.tenantId ?? undefined,
+        }),
       ]);
     },
     async listDatasets(scope, offset, limit, filters = {}) {

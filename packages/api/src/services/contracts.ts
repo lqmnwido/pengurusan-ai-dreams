@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import type { ApiServiceDraft } from 'librechat-data-provider';
+import { logger } from '@librechat/data-schemas';
+import type { ApiServiceDraft, ApiServiceResult } from 'librechat-data-provider';
 import type { Request, Response } from 'express';
+import { getSafeErrorMetadata } from '~/utils/errors';
 
 type Fields = NonNullable<ApiServiceDraft['contract']>['input'];
 const fields = z.record(
@@ -11,7 +13,7 @@ const completion = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string() }) })).min(1),
 });
 
-function matches(value: Fields, example: Fields): boolean {
+export function matchesServiceFields(value: Fields, example: Fields): boolean {
   return (
     Object.keys(value).length === Object.keys(example).length &&
     Object.entries(example).every(
@@ -27,6 +29,7 @@ export function applyServiceContract(
   req: Request<Record<string, string>, unknown, unknown>,
   res: Response,
   target: ApiServiceDraft,
+  persist?: (input: Fields, output: Fields[]) => Promise<ApiServiceResult>,
 ): boolean {
   const contract = target.contract;
   if (!contract) return false;
@@ -46,7 +49,7 @@ export function applyServiceContract(
         )
       : raw;
   const input = fields.safeParse(normalized);
-  if (!input.success || !matches(input.data, contract.input)) {
+  if (!input.success || !matchesServiceFields(input.data, contract.input)) {
     res.status(400).json({ code: 'API_SERVICE_INPUT_INVALID' });
     return true;
   }
@@ -71,7 +74,30 @@ export function applyServiceContract(
           .replace(/^```(?:json)?\s*\n?/, '')
           .replace(/\n?```$/, '');
         const value = z.array(fields).safeParse(JSON.parse(content));
-        if (value.success && value.data.every((row) => matches(row, contract.output[0]))) {
+        if (
+          value.success &&
+          value.data.every((row) => matchesServiceFields(row, contract.output[0]))
+        ) {
+          if (persist) {
+            void persist(input.data, value.data)
+              .then((record) => {
+                if (!res.destroyed) {
+                  res.status(201);
+                  send(record);
+                }
+              })
+              .catch((error: unknown) => {
+                logger.error(
+                  '[apiServices] Result persistence failed',
+                  getSafeErrorMetadata(error),
+                );
+                if (!res.destroyed) {
+                  res.status(503);
+                  send({ code: 'API_SERVICE_UNAVAILABLE' });
+                }
+              });
+            return res;
+          }
           return send(value.data);
         }
       } catch {

@@ -4588,5 +4588,15 @@
   "com_ai_service_output_json": "Output JSON list",
   "com_ai_service_contract_invalid": "Enter an input JSON object and an output array containing one example object. Use non-empty field names and text, number, boolean or null values.",
   "com_ai_service_json_get_help": "GET accepts the named input fields above as query parameters. Returns the configured JSON list. Streaming is not supported in JSON contract mode.",
-  "com_ai_service_json_post_help": "POST accepts the input JSON object above directly, using your field names. Returns the configured JSON list. Streaming is not supported in JSON contract mode."
+  "com_ai_service_json_post_help": "POST accepts the input JSON object above directly, using your field names. Returns the configured JSON list. Streaming is not supported in JSON contract mode.",
+  "com_ai_service_crud": "Full CRUD",
+  "com_ai_service_crud_description": "Configure once to generate POST, GET, PUT and DELETE endpoints. Generated results are saved privately for the calling account.",
+  "com_ai_service_crud_help": "POST generates and saves a result. GET lists or reads saved records. PUT updates a record; DELETE removes it. Responses include an id, revision, input and output. Streaming is not supported.",
+  "com_ai_service_crud_examples": "Replace {id} with a returned record id and {revision} with its current revision. Lists accept offset and limit. Updates and deletes reject stale revisions.",
+  "com_ai_service_create_result": "Generate and save",
+  "com_ai_service_list_results": "List records",
+  "com_ai_service_read_result": "Read record",
+  "com_ai_service_update_result": "Update record",
+  "com_ai_service_delete_result": "Delete record",
+  "com_ai_service_result_response": "Created record response"
 }

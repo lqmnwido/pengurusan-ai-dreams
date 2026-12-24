@@ -5,13 +5,20 @@ import { apiServiceContractSchema } from 'librechat-data-provider';
 import type { ApiServiceDraft } from 'librechat-data-provider';
 import { useLocalize } from '~/hooks';
 
+export const defaultContract = {
+  input: { nama: '', apa: '', siapa: '' },
+  output: [{ nama: '', jawapan: '' }],
+};
+
 type Contract = NonNullable<ApiServiceDraft['contract']>;
 export default function ContractEditor({
   value,
   change,
   validity,
+  required = false,
 }: {
   value: ApiServiceDraft['contract'];
+  required?: boolean;
   change: (value: ApiServiceDraft['contract']) => void;
   validity: (valid: boolean) => void;
 }) {
@@ -21,8 +28,8 @@ export default function ContractEditor({
     () =>
       atom({
         enabled: !!initial,
-        input: JSON.stringify(initial?.input ?? { nama: '', apa: '', siapa: '' }, null, 2),
-        output: JSON.stringify(initial?.output ?? [{ nama: '', jawapan: '' }], null, 2),
+        input: JSON.stringify(initial?.input ?? defaultContract.input, null, 2),
+        output: JSON.stringify(initial?.output ?? defaultContract.output, null, 2),
         invalid: false,
       }),
     [initial],
@@ -55,6 +62,7 @@ export default function ContractEditor({
           id="service-json-contract"
           aria-label={localize('com_ai_service_contract')}
           checked={draft.enabled}
+          disabled={required}
           onCheckedChange={(enabled) => update({ ...draft, enabled })}
         />
       </div>

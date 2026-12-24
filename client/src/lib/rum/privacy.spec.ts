@@ -355,6 +355,8 @@ it.each([
 it.each([
   '/api/agents/chat',
   '/api/agents/v1/agents/translate/',
+  '/api/v1/agents/translate/',
+  '/app/api/v1/agents/translate/',
   '/app/api/agents/v1/agents/translate/',
   '/api/agent-services',
   '/api/messages',

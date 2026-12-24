@@ -7,11 +7,13 @@ import {
 } from 'librechat-data-provider';
 import type { ApiServiceMethods, ServiceScope, AppConfig } from '@librechat/data-schemas';
 import type { NextFunction, Request, Response } from 'express';
+import type { ServiceResultContext } from './results';
 import { getSafeErrorMetadata } from '~/utils/errors';
 import { applyServiceContract } from './contracts';
+import { handleServiceResults } from './results';
 
 type ServiceRequest = Request<Record<string, string>, unknown, unknown> & {
-  config?: Pick<AppConfig, 'interfaceConfig'>;
+  config?: Pick<AppConfig, 'interfaceConfig' | 'apiServices'>;
 };
 const userSchema = z.object({
   id: z.string().min(1),
@@ -64,8 +66,10 @@ export interface ApiServiceHandlers {
   save(req: ServiceRequest, res: Response): Promise<void>;
   publish(req: ServiceRequest, res: Response): Promise<void>;
   prepare(req: ServiceRequest, res: Response, next: NextFunction): Promise<void>;
+  results(req: ServiceRequest, res: Response, next: NextFunction): Promise<void>;
 }
 export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers {
+  const contexts = new WeakMap<ServiceRequest, ServiceResultContext>();
   async function canUse(req: ServiceRequest, agentId: string) {
     const user = getUser(req);
     if (!user) return false;
@@ -123,6 +127,11 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
       const input = apiServiceWriteSchema.safeParse(req.body);
       if (!owner) return fail(res, 401, 'API_SERVICE_FORBIDDEN');
       if (!id.success || !input.success) return fail(res, 400, 'API_SERVICE_INVALID');
+      if (
+        input.data.draft.crud &&
+        (!input.data.draft.contract || input.data.draft.method !== 'POST')
+      )
+        return fail(res, 400, 'API_SERVICE_CONTRACT_REQUIRED');
       try {
         if (!(await canUse(req, input.data.draft.agentId)))
           return fail(res, 403, 'API_SERVICE_AGENT_FORBIDDEN');
@@ -168,13 +177,36 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
       const user = getUser(req);
       if (!user) return fail(res, 401, 'API_SERVICE_FORBIDDEN');
       try {
-        const published = await deps.storage.findPublishedApiService(
+        const entry = await deps.storage.findPublishedApiServiceEntry(
           user.tenantId,
           req.method,
           req.params.slug,
         );
-        if (!published) return fail(res, 404, 'API_SERVICE_NOT_FOUND');
-        if (applyServiceContract(req, res, published)) {
+        if (!entry) return fail(res, 404, 'API_SERVICE_NOT_FOUND');
+        const published = entry.published;
+        if (req.params.recordId && !published.crud) return fail(res, 404, 'API_SERVICE_NOT_FOUND');
+        if (published.crud && !published.contract) return fail(res, 503, 'API_SERVICE_UNAVAILABLE');
+        const resultScope = { ownerId: user.id, tenantId: user.tenantId, serviceId: entry.id };
+        if (published.crud) {
+          contexts.set(req, { scope: resultScope, target: published, input: req.body });
+          if (req.method !== 'POST') {
+            req.body = { model: published.agentId };
+            next();
+            return;
+          }
+          if (req.params.recordId) return fail(res, 405, 'API_SERVICE_METHOD_NOT_ALLOWED');
+        }
+        if (
+          applyServiceContract(
+            req,
+            res,
+            published,
+            published.crud
+              ? (input, output) =>
+                  deps.storage.createApiServiceResult(resultScope, { input, output })
+              : undefined,
+          )
+        ) {
           if (!res.headersSent) {
             res.set('Cache-Control', 'no-store');
             next();
@@ -198,6 +230,16 @@ export function createApiServiceHandlers(deps: ServiceDeps): ApiServiceHandlers 
         next();
       } catch (error) {
         return unexpected(res, error);
+      }
+    },
+    async results(req, res, next) {
+      const context = contexts.get(req);
+      if (!context) return next();
+      contexts.delete(req);
+      try {
+        await handleServiceResults(req, res, next, deps.storage, context, req.config?.apiServices);
+      } catch (error) {
+        unexpected(res, error);
       }
     },
   };

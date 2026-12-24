@@ -2,10 +2,18 @@ import { Schema } from 'mongoose';
 import { apiServiceSchema } from 'librechat-data-provider';
 import type { ApiService, ApiServiceDraft } from 'librechat-data-provider';
 import type { Model } from 'mongoose';
+import type { ApiServiceResultMethods } from './results';
+import { createApiServiceResultMethods } from './results';
 
 export type ServiceScope = { ownerId: string; tenantId?: string };
 export type ServiceWriteResult = { ok: true; value: ApiService } | { ok: false; code: 'conflict' };
-export interface ApiServiceMethods {
+export interface ApiServiceMethods extends ApiServiceResultMethods {
+  eraseApiServicesForUser(scope: ServiceScope): Promise<void>;
+  findPublishedApiServiceEntry(
+    tenantId: string | undefined,
+    method: string,
+    slug: string,
+  ): Promise<{ id: string; published: ApiServiceDraft } | null>;
   getApiServiceAgentIdentity(
     tenantId: string | undefined,
     agentId: string,
@@ -43,6 +51,7 @@ const draftFields = {
   method: { type: String, enum: ['GET', 'POST'], required: true },
   slug: { type: String, required: true },
   contract: { type: Schema.Types.Mixed, default: undefined },
+  crud: { type: Boolean, default: undefined },
 };
 export function createApiServiceMethods(mongoose: typeof import('mongoose')): ApiServiceMethods {
   const schema = new Schema<StoredService>(
@@ -60,7 +69,23 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
   schema.index({ tenantId: 1, routes: 1 }, { unique: true });
   const Service: Model<StoredService> =
     mongoose.models.ApiService ?? mongoose.model<StoredService>('ApiService', schema);
-  const route = (draft: ApiServiceDraft) => `${draft.method}:${draft.slug}`;
+  const routesFor = (draft: ApiServiceDraft) =>
+    (draft.crud ? ['GET', 'POST', 'PUT', 'DELETE'] : [draft.method]).map(
+      (method) => `${method}:${draft.slug}`,
+    );
+  const results = createApiServiceResultMethods(mongoose);
+  async function findPublishedApiServiceEntry(
+    tenantId: string | undefined,
+    method: string,
+    slug: string,
+  ) {
+    const record = await Service.findOne({
+      tenantId: tenantId ?? null,
+      'published.slug': slug,
+      $or: [{ 'published.crud': true }, { 'published.method': method }],
+    }).lean<StoredService>();
+    return record?.published ? { id: record.id, published: record.published } : null;
+  }
   const filter = (scope: ServiceScope) => ({
     ownerId: scope.ownerId,
     tenantId: scope.tenantId ?? null,
@@ -68,6 +93,17 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
   const conflict = (): ServiceWriteResult => ({ ok: false, code: 'conflict' });
   const duplicate = (error: object): boolean => 'code' in error && error.code === 11000;
   return {
+    ...results,
+    findPublishedApiServiceEntry,
+    async eraseApiServicesForUser(scope) {
+      const records = await Service.find(filter(scope)).select('id').lean();
+      await results.eraseApiServiceResults(
+        scope.ownerId,
+        scope.tenantId,
+        records.map((record) => record.id),
+      );
+      await Service.deleteMany(filter(scope));
+    },
     async getApiServiceAgentIdentity(tenantId, agentId) {
       const agent = await mongoose.models.Agent.findOne({ id: agentId, tenantId: tenantId ?? null })
         .select('_id')
@@ -79,10 +115,15 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
       return record ? apiServiceSchema.parse(record) : null;
     },
     async deleteApiService(scope, id, revision) {
-      return (
+      const removed =
         (await Service.deleteOne({ ...filter(scope), id, revision, published: null }))
-          .deletedCount === 1
-      );
+          .deletedCount === 1;
+      if (removed)
+        await mongoose.models.ApiServiceResult.deleteMany({
+          serviceId: id,
+          tenantId: scope.tenantId ?? null,
+        });
+      return removed;
     },
     async listApiServices(scope) {
       const records = await Service.find(filter(scope)).sort({ createdAt: -1 }).lean();
@@ -98,7 +139,7 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
             revision: 1,
             draft,
             published: null,
-            routes: [route(draft)],
+            routes: routesFor(draft),
           });
           return { ok: true, value: apiServiceSchema.parse(record.toObject()) };
         }
@@ -109,7 +150,10 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
         }).lean<StoredService>();
         if (!current) return conflict();
         const routes = [
-          ...new Set([route(draft), ...(current.published ? [route(current.published)] : [])]),
+          ...new Set([
+            ...routesFor(draft),
+            ...(current.published ? routesFor(current.published) : []),
+          ]),
         ];
         const record = await Service.findOneAndUpdate(
           { ...filter(scope), id, revision },
@@ -134,7 +178,7 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
       const record = await Service.findOneAndUpdate(
         { ...filter(scope), id, revision },
         {
-          $set: { published: publish ? current.draft : null, routes: [route(current.draft)] },
+          $set: { published: publish ? current.draft : null, routes: routesFor(current.draft) },
           $inc: { revision: 1 },
         },
         { new: true },
@@ -142,12 +186,7 @@ export function createApiServiceMethods(mongoose: typeof import('mongoose')): Ap
       return record ? { ok: true, value: apiServiceSchema.parse(record) } : conflict();
     },
     async findPublishedApiService(tenantId, method, slug) {
-      const record = await Service.findOne({
-        tenantId: tenantId ?? null,
-        'published.method': method,
-        'published.slug': slug,
-      }).lean<StoredService>();
-      return record?.published ?? null;
+      return (await findPublishedApiServiceEntry(tenantId, method, slug))?.published ?? null;
     },
   };
 }

@@ -1,3 +1,4 @@
+import copy from 'copy-to-clipboard';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { dataService } from 'librechat-data-provider';
@@ -5,6 +6,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import type { ApiService } from 'librechat-data-provider';
 import Services from '../Services';
+
+jest.mock('copy-to-clipboard', () => jest.fn(() => true));
 
 jest.mock('~/hooks', () => ({
   useLocalize: () => (key: string) => key,
@@ -87,6 +90,8 @@ it('saves the agent, method and route as a draft before publishing', async () =>
   setup();
   const user = userEvent.setup();
   const form = await screen.findByRole('form', { name: 'com_ai_service_draft' });
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_crud' }));
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_contract' }));
   await user.type(within(form).getByLabelText('com_ai_service_name'), 'Translation');
   await user.click(within(form).getByRole('combobox', { name: /^com_ai_agents/ }));
   await user.click(await screen.findByRole('option', { name: 'Example assistant' }));
@@ -97,7 +102,7 @@ it('saves the agent, method and route as a draft before publishing', async () =>
   await waitFor(() =>
     expect(dataService.saveApiService).toHaveBeenCalledWith(service.id, {
       revision: 0,
-      draft: { ...service.draft, method: 'GET' },
+      draft: { ...service.draft, method: 'GET', crud: false, contract: undefined },
     }),
   );
   expect(dataService.publishApiService).not.toHaveBeenCalled();
@@ -111,7 +116,10 @@ it('keeps a failed draft available for correction without publishing it', async 
   jest.mocked(dataService.saveApiService).mockRejectedValue(new Error('private diagnostic'));
   setup();
   const user = userEvent.setup();
-  await user.type(await screen.findByLabelText('com_ai_service_name'), 'Translation');
+  await screen.findByLabelText('com_ai_service_name');
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_crud' }));
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_contract' }));
+  await user.type(screen.getByLabelText('com_ai_service_name'), 'Translation');
   await user.click(screen.getByRole('combobox', { name: /^com_ai_agents/ }));
   await user.click(await screen.findByRole('option', { name: 'Example assistant' }));
   await user.type(screen.getByLabelText('com_ai_service_slug'), 'translate');
@@ -167,7 +175,7 @@ it('keeps the live endpoint and request example distinct from pending edits', as
   expect(screen.getByText('com_ai_service_pending')).toBeVisible();
   await user.click(screen.getByText('com_ai_service_example'));
   const command = screen.getByText(/curl --get/);
-  expect(command).toHaveTextContent('/api/agents/v1/agents/live-route/');
+  expect(command).toHaveTextContent('/api/v1/agents/live-route/');
   expect(command).toHaveTextContent('Bearer $AGENT_API_KEY');
   expect(command).not.toHaveTextContent('translate');
   expect(screen.queryByRole('button', { name: 'com_ui_delete' })).not.toBeInTheDocument();
@@ -226,7 +234,10 @@ it('edits the JSON contract, blocks invalid JSON and saves the input and output 
   jest.mocked(dataService.saveApiService).mockResolvedValue(service);
   setup();
   const user = userEvent.setup();
-  await user.type(await screen.findByLabelText('com_ai_service_name'), 'Translation');
+  await screen.findByLabelText('com_ai_service_name');
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_crud' }));
+  await user.click(screen.getByRole('switch', { name: 'com_ai_service_contract' }));
+  await user.type(screen.getByLabelText('com_ai_service_name'), 'Translation');
   await user.click(screen.getByRole('combobox', { name: /^com_ai_agents/ }));
   await user.click(await screen.findByRole('option', { name: 'Example assistant' }));
   await user.type(screen.getByLabelText('com_ai_service_slug'), 'translate');
@@ -249,7 +260,7 @@ it('edits the JSON contract, blocks invalid JSON and saves the input and output 
   await waitFor(() =>
     expect(dataService.saveApiService).toHaveBeenCalledWith(service.id, {
       revision: 0,
-      draft: { ...service.draft, contract },
+      draft: { ...service.draft, crud: false, contract },
     }),
   );
 });
@@ -257,7 +268,7 @@ it('edits the JSON contract, blocks invalid JSON and saves the input and output 
 it('switches request help with the contract and HTTP method', async () => {
   setup();
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('switch', { name: 'com_ai_service_contract' }));
+  await user.click(await screen.findByRole('switch', { name: 'com_ai_service_crud' }));
   await user.click(screen.getByRole('combobox', { name: /com_ai_service_method/ }));
   await user.click(await screen.findByRole('option', { name: 'GET' }));
   expect(screen.getByText('com_ai_service_json_get_help')).toBeVisible();
@@ -279,4 +290,52 @@ it('documents a published JSON contract without treating identical objects as pe
   expect(screen.getByText('com_ai_service_output_json')).toBeVisible();
   expect(screen.queryByText('com_ai_service_pending')).not.toBeInTheDocument();
   expect(screen.getByText(/curl .*--data/)).toHaveTextContent('"nama":""');
+});
+
+it('defaults new services to all CRUD operations and saves one configuration', async () => {
+  jest.mocked(dataService.saveApiService).mockResolvedValue(service);
+  setup();
+  const user = userEvent.setup();
+  await user.type(await screen.findByLabelText('com_ai_service_name'), 'People');
+  expect(screen.getByRole('switch', { name: 'com_ai_service_crud' })).toBeChecked();
+  expect(screen.queryByRole('combobox', { name: /com_ai_service_method/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('switch', { name: 'com_ai_service_contract' })).toBeDisabled();
+  await user.click(screen.getByRole('combobox', { name: /^com_ai_agents/ }));
+  await user.click(await screen.findByRole('option', { name: 'Example assistant' }));
+  await user.type(screen.getByLabelText('com_ai_service_slug'), 'people');
+  await user.click(screen.getByRole('button', { name: 'com_ai_service_save_draft' }));
+  await waitFor(() =>
+    expect(dataService.saveApiService).toHaveBeenCalledWith(service.id, {
+      revision: 0,
+      draft: expect.objectContaining({
+        crud: true,
+        method: 'POST',
+        slug: 'people',
+        contract: expect.objectContaining({ input: { nama: '', apa: '', siapa: '' } }),
+      }),
+    }),
+  );
+});
+
+it('shows short service paths and documents each automatically created CRUD operation', async () => {
+  const draft = {
+    ...service.draft,
+    crud: true,
+    contract: { input: { nama: '' }, output: [{ jawapan: '' }] },
+  };
+  jest
+    .mocked(dataService.getApiServices)
+    .mockResolvedValue([{ ...service, draft, published: draft }]);
+  setup();
+  const user = userEvent.setup();
+  expect(await screen.findByText('/agents/translate/')).toBeVisible();
+  await user.click(screen.getAllByRole('button', { name: 'com_ui_copy' })[0]);
+  expect(copy).toHaveBeenCalledWith(
+    new URL('/api/v1/agents/translate/', window.location.origin).href,
+  );
+  await user.click(screen.getByText('com_ai_service_example'));
+  for (const key of ['create', 'list', 'read', 'update', 'delete']) {
+    expect(screen.getByText(new RegExp('com_ai_service_' + key + '_result'))).toBeVisible();
+  }
+  expect(screen.getByText('com_ai_service_result_response')).toBeVisible();
 });
