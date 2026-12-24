@@ -4556,7 +4556,6 @@
   "com_pipeline_tools_error": "Could not load available tools. Your current selections are kept.",
   "com_pipeline_tool_unavailable": "This tool is not currently available to your account.",
   "com_pipeline_manage": "Manage pipelines",
-  "com_pipeline_none": "No pipeline",
   "com_pipeline_search": "Search saved pipelines",
   "com_pipeline_selection_unavailable": "Pipeline unavailable to this account",
   "com_pipeline_agent_help": "Chat runs steps with a selected model in order, using only their assigned tools. Steps without a model are skipped.",
